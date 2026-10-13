@@ -1,0 +1,27 @@
+{
+  "health": {
+    "status": "ok",
+    "service": "charm-agent",
+    "revision": "6f48443bc84007979a61022a50729f6398e7cac0"
+  },
+  "public_pages": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/ar/",
+      "status": 200
+    },
+    {
+      "path": "/account/login/",
+      "status": 200
+    },
+    {
+      "path": "/privacy/",
+      "status": 200
+    }
+  ],
+  "legacy_website_assets_checked": 35,
+  "asset_failures": 0
+}

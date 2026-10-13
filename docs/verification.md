@@ -1,4 +1,6 @@
-# Standalone verification — 13 October 2026
+# Extraction verification — 13 October 2026
+
+This records the initial local extraction. Subsequent verified deployment is documented in `production-release.md`.
 
 - **917 backend tests passed**, including PostgreSQL row locking/concurrency, account revocation, Matter/Home Assistant/mixed plans, memory, transcript corrections, provider accounting, truthful receipts and the new timer/coverage tests. Executed from this folder using its own `.venv` with isolated PostgreSQL, in 26.337 seconds. Scripted provider results test enforcement; they do not prove a live model always interprets a phrase correctly.
 - **31 local voice/metrics tests passed** in 0.128 seconds using the separately installed LiveKit environment. Local voice imports now load this workspace's environment, not the website's. No live audio was sent.

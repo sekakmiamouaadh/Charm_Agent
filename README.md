@@ -41,4 +41,4 @@ The local `.venv` is already installed in this delivered workspace. Configure `b
 
 Windows: [PowerShell setup and development](docs/windows.md).
 
-Read [architecture](docs/architecture.md), [development](docs/development.md), [timing changes](docs/timing.md), and [deployment](docs/deployment.md). Previous production code remains in the website checkout until an explicit deployment cutover; this workspace is the new development source, not a claim that production has moved.
+Read [architecture](docs/architecture.md), [development](docs/development.md), [timing changes](docs/timing.md), and [deployment](docs/deployment.md). The agent is deployed independently alongside the website. See [the production release record](docs/production-release.md) for the deployed revision, checks and rollback.

@@ -1,6 +1,6 @@
 # Deployment and extraction boundary
 
-This folder is an independent development workspace. The existing Oracle release still runs from the website repository. No production database was copied or modified by extraction.
+The independent agent now runs alongside the existing Oracle website. See `production-release.md` for the verified rollout and `deploy/oracle/` for the shared-database profile. The fresh-stack instructions below are for a new isolated environment, not the existing live database.
 
 For a NEW isolated stack, configure `backend/.env` with a strong Django secret, allowed host, CSRF origin, HTTPS `DJANGO_PUBLIC_SITE_URL` and provider/memory settings. Set `CHARM_DB_PASSWORD` in your shell to a long URL-safe random password (letters/digits recommended, since Compose uses it in a PostgreSQL URL).
 
