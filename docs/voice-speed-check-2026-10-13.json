@@ -1,0 +1,65 @@
+{
+  "checked_at_utc": "2026-10-12T22:17:10.234293+00:00",
+  "baseline_revision": "0597f2733136",
+  "voice_measured_revision": "3ca12fa37abc",
+  "final_revision": "2598e89777bf",
+  "method": {
+    "voice": "Real GPT Live WebRTC with fixed WAV requests and deployed DeepSeek reasoning",
+    "devices": "Isolated synthetic account with a simulated Home Assistant bridge; no real home actions",
+    "memory": "Actual background extraction of a human target preference; sole available light plus one unavailable match",
+    "latency": "Milliseconds from last input WAV sample to first assistant transcript delta after backend completion; early acknowledgments excluded",
+    "sample_count": 1,
+    "phrases": [
+      "Please turn on the light",
+      "Please turn off the light",
+      "Turn on the light in five seconds"
+    ]
+  },
+  "latency_ms": {
+    "baseline": {
+      "on": 9919,
+      "off": 9559,
+      "timer": 13314
+    },
+    "settling_and_pooling": {
+      "on": 9646,
+      "off": 9240,
+      "timer": 12602
+    },
+    "direct_result_delivery": {
+      "on": 6256,
+      "off": 6460,
+      "timer": 9290
+    }
+  },
+  "checks": {
+    "backend_tests_passed": 837,
+    "test_runtime_seconds": 32.08,
+    "exact_commands": true,
+    "observed_device_receipts": true,
+    "one_recorded_human_turn_per_request": true,
+    "offline_match_not_targeted": true,
+    "scheduled_action_executed": true,
+    "real_owner_controls_present_in_first_context": {
+      "switch": 6,
+      "media_player": 1
+    },
+    "synthetic_account_disabled": true,
+    "synthetic_memory_bank_verified_absent": true,
+    "synthetic_billing_audit_preserved": true
+  },
+  "limitations": [
+    "Fivefold end-to-end speed improvement was not achieved.",
+    "GPT Live still produced preliminary acknowledgments before verified outcomes; the strict no-early-speech check failed.",
+    "A single sample per phrase is not a latency percentile or performance guarantee.",
+    "Browser WebRTC was checked; physical iPhone speaker routing was not retested by these backend-only changes.",
+    "Final context-only allocation adjustment passed 837 tests; voice timing is from its immediate parent with identical voice delivery and provider code."
+  ],
+  "evidence": {
+    "baseline": "/tmp/charm-speed-baseline.json",
+    "intermediate": "/tmp/charm-speed-updated-r2.json",
+    "updated": "/tmp/charm-speed-relay-live.json",
+    "cleanup_retry": "/tmp/charm-relay-qa-cleanup.json",
+    "test_log": "/tmp/charm-speed-context-full-final.log"
+  }
+}

@@ -1,0 +1,24 @@
+{% extends "accounts/base_auth.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Log in" %} — {{ site.company_name }}{% endblock %}
+
+{% block auth_card %}
+<p class="eyebrow">{% translate "Welcome back" %}</p>
+<h1 class="auth-title">{% translate "Log in to your account" %}</h1>
+<p class="auth-lede">{% translate "Use the email address and password you signed up with." %}</p>
+
+<form method="post" class="auth-form" novalidate>
+  {% csrf_token %}
+  {% include "accounts/_form_errors.html" %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  {% include "accounts/_field.html" with field=form.username %}
+  {% include "accounts/_field.html" with field=form.password %}
+  <button type="submit" class="btn btn-primary auth-submit">{% translate "Log in" %}</button>
+</form><p class="auth-switch"><a href="{% url 'accounts:password_reset' %}">{% translate "Forgot password?" %}</a></p>
+
+<p class="auth-switch">
+  {% translate "New to Charm Technology?" %}
+  <a href="{% url 'accounts:signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% translate "Create an account" %}</a>
+</p>
+{% endblock %}

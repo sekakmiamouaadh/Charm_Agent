@@ -1,0 +1,28 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Charm local voice trial</title>
+  <style>
+    body { font: 16px system-ui, sans-serif; max-width: 38rem; margin: 8vh auto; padding: 1.5rem; color: #eef; background: #101827; }
+    button, select { font: inherit; padding: .7rem 1rem; border-radius: .6rem; }
+    button { background: #66d8b4; color: #102018; border: 0; cursor: pointer; margin-right: .5rem; }
+    button:disabled { opacity: .5; cursor: default; }
+    p { line-height: 1.5; }
+    #status { min-height: 2rem; }
+  </style>
+</head>
+<body data-token-url="{% url 'charm:local_voice_token' %}">
+  <h1>Charm local voice trial</h1>
+  <p>LiveKit carries the call. Speech recognition and synthesis run on this computer; DeepSeek answers, and Hindsight stores useful conversation memory.</p>
+  <label for="language">Language</label>
+  <select id="language"><option value="en">English</option><option value="ar">العربية</option></select>
+  <p><button id="start">Start voice</button><button id="stop" disabled>End voice</button></p>
+  <p id="status" role="status">Ready</p>
+  <div id="audio"></div>
+  <script src="{% static 'charm/livekit-client.umd.js' %}"></script>
+  <script src="{% static 'charm/local-voice.js' %}"></script>
+</body>
+</html>

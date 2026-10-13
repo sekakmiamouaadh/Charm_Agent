@@ -1,0 +1,1 @@
+../../bridges/home-assistant/home-assistant-bridge.py

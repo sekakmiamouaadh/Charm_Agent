@@ -1,0 +1,33 @@
+{
+  "pages": [
+    {
+      "path": "/health/",
+      "status": 200
+    },
+    {
+      "path": "/account/login/",
+      "status": 200
+    },
+    {
+      "path": "/charm/",
+      "status": 200
+    },
+    {
+      "path": "/design-preview/charm/",
+      "status": 200,
+      "voice_panel_toggle": "passed"
+    },
+    {
+      "path": "/ar/design-preview/charm/",
+      "status": 200,
+      "voice_panel_toggle": "passed"
+    },
+    {
+      "path": "/api/v1/agent/",
+      "status": 200,
+      "voice_panel_toggle": "passed"
+    }
+  ],
+  "asset_failures": [],
+  "page_errors": []
+}

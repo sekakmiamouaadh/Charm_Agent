@@ -1,0 +1,19 @@
+name: charm-hindsight
+
+services:
+  memory:
+    image: ghcr.io/vectorize-io/hindsight:0.10.1
+    restart: unless-stopped
+    env_file: ./hindsight.env
+    ports:
+      - "127.0.0.1:8888:8888"
+    shm_size: 1g
+    mem_limit: 8g
+    cpus: 2.0
+    volumes:
+      - memory-data:/home/hindsight/.pg0
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  memory-data:

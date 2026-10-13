@@ -1,0 +1,48 @@
+{
+  "scope": "Local real scheduler, PostgreSQL, synthetic inbox reminders only. No LLM or voice latency.",
+  "generated_at": "2026-10-13T04:30:47.950869+00:00",
+  "results": [
+    {
+      "poll_interval_seconds": 1.0,
+      "samples": 12,
+      "min_late_ms": 135.802,
+      "median_late_ms": 516.486,
+      "max_late_ms": 874.939,
+      "dispatch_late_ms": [
+        135.802,
+        205.04,
+        274.265,
+        343.501,
+        412.745,
+        481.954,
+        551.017,
+        619.548,
+        687.268,
+        753.398,
+        816.382,
+        874.939
+      ]
+    },
+    {
+      "poll_interval_seconds": 0.1,
+      "samples": 12,
+      "min_late_ms": 46.004,
+      "median_late_ms": 76.52,
+      "max_late_ms": 120.121,
+      "dispatch_late_ms": [
+        46.004,
+        59.661,
+        60.09,
+        61.174,
+        62.215,
+        71.117,
+        81.923,
+        87.93,
+        88.671,
+        105.976,
+        118.351,
+        120.121
+      ]
+    }
+  ]
+}

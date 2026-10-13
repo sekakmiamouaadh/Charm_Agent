@@ -1,0 +1,17 @@
+[Unit]
+Description=Charm outbound Home Assistant bridge
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Install as a user service. Keep configuration outside the repository.
+ExecStart=%h/.local/share/charm-home-assistant/venv/bin/python %h/.local/share/charm-home-assistant/home-assistant-bridge.py --config %h/.config/charm/home-assistant.json
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077
+
+[Install]
+WantedBy=default.target

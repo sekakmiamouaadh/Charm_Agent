@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static i18n charm_tags %}
+
+{% block title %}{% if is_rtl %}Charm قريباً — {{ site.company_name }}{% else %}Charm is coming soon — {{ site.company_name }}{% endif %}{% endblock %}
+{% block meta_description %}{% if is_rtl %}تعرّف على Charm، المساعد الذي نطوّره لتخطيط المنزل الذكي. الوصول العام قريباً.{% else %}Meet Charm, the home planning assistant we are developing. Public access is coming soon.{% endif %}{% endblock %}
+{% block body_class %}technology-page charm-soon-page{% endblock %}
+{% block extra_head %}
+  <meta name="robots" content="noindex, follow">
+  <link rel="stylesheet" href="{% static_v design_css %}">
+  <link rel="stylesheet" href="{% static_v 'css/charm-coming-soon.css' %}">
+{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block mobile_contact %}{% endblock %}
+
+{% block content %}
+<section class="charm-soon" aria-labelledby="charm-soon-title">
+  <div class="shell charm-soon-grid">
+    <div class="charm-soon-copy">
+      <p class="charm-soon-eyebrow"><span class="charm-soon-status-dot" aria-hidden="true"></span>{% if is_rtl %}قيد التطوير · إطلاق قريب{% else %}In development · Coming soon{% endif %}</p>
+      <h1 id="charm-soon-title">{% if is_rtl %}Charm قادم إلى منزلك.{% else %}Charm is coming to your home.{% endif %}</h1>
+      <p class="charm-soon-lead">{% if is_rtl %}نطوّر مساعداً يساعدك على تحويل أفكارك إلى خطة واضحة لمنزلك الذكي، بدءاً من الإضاءة والأمان ووصولاً إلى الصوت والراحة.{% else %}We’re building an assistant that helps turn your ideas into a clear plan for your smart home, from lighting and security to audio and comfort.{% endif %}</p>
+      <p class="charm-soon-note">{% if is_rtl %}يخضع Charm للاختبار الخاص حالياً. المحادثة العامة، وعروض الأسعار الآلية، والتحكم المباشر بالمنزل غير متاحة بعد.{% else %}Charm is in private testing. Public chat, automatic quotations, and live home control are not available yet.{% endif %}</p>
+      <div class="charm-soon-actions">
+        <a class="btn btn-primary" href="https://charmtechnology.net/quote/">{% if is_rtl %}تحدّث مع فريقنا{% else %}Talk to our team{% endif %}<span aria-hidden="true">↗</span></a>
+        <a class="charm-soon-home" href="{% url 'core:home' %}">{% if is_rtl %}العودة إلى الموقع{% else %}Back to the website{% endif %}<span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+
+    <div class="charm-soon-panel" aria-label="{% if is_rtl %}ميزات نعمل عليها{% else %}What we are working on{% endif %}">
+      <div class="charm-soon-panel-top">
+        <img src="{% static 'img/logo/charm-logo.svg' %}" alt="" width="778" height="496">
+        <span>Charm <small>{% if is_rtl %}معاينة خاصة{% else %}Private preview{% endif %}</small></span>
+      </div>
+      <h2>{% if is_rtl %}من أول فكرة إلى منزل متصل.{% else %}From the first idea to a connected home.{% endif %}</h2>
+      <ol class="charm-soon-list">
+        <li><span>01</span><div><strong>{% if is_rtl %}صف مشروعك{% else %}Describe your project{% endif %}</strong><p>{% if is_rtl %}تحدّث عن المساحات والأنظمة التي تهمك.{% else %}Talk through your spaces and priorities.{% endif %}</p></div></li>
+        <li><span>02</span><div><strong>{% if is_rtl %}شارك مخططك{% else %}Share a floor plan{% endif %}</strong><p>{% if is_rtl %}نهدف إلى مساعدة فريقنا على مراجعة مخططات PDF وفهم متطلبات المنزل.{% else %}We’re working toward reviewing PDF plans and understanding your home’s needs.{% endif %}</p></div></li>
+        <li><span>03</span><div><strong>{% if is_rtl %}التحكم مستقبلاً{% else %}Control, later on{% endif %}</strong><p>{% if is_rtl %}نستكشف مساعداً يتصل بالمنزل ويطلب موافقتك قبل أي تغيير.{% else %}We’re exploring a connected home agent that asks before making changes.{% endif %}</p></div></li>
+      </ol>
+      <p class="charm-soon-panel-foot">{% if is_rtl %}نبني هذه التجربة بعناية. سنعلن عن توفرها هنا.{% else %}We’re building this carefully. We’ll announce availability here.{% endif %}</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

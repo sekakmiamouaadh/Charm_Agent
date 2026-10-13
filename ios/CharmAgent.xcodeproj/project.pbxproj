@@ -1,0 +1,794 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		C0A7B24A0D91EE2211ABC011 /* ControlledVoiceSpeech.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A7B24A0D91EE2211ABC010 /* ControlledVoiceSpeech.swift */; };
+		AACD00000000000000000001 /* HomeAssistantNavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AACD00000000000000000002 /* HomeAssistantNavigationTests.swift */; };
+		BDAEAF833968C4C3347B6528 /* HomeAssistantTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4591458C3F1CB6203AC91515 /* HomeAssistantTests.swift */; };
+		0EC1A9AB11E79070FECF5614 /* HomeAssistantSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64F9BA06A1DE799D7FE6A129 /* HomeAssistantSettingsView.swift */; };
+		6A6F1CD71C78AF6361C9C52D /* HomeAssistantController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 944C432D1C05838AAC01F16D /* HomeAssistantController.swift */; };
+		C3BDFC04D36A10D618EF214C /* HomeAssistantClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31FA49A159980ED38ED813EE /* HomeAssistantClient.swift */; };
+		AA0100000000000000000001 /* CharmAPITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0100000000000000000003 /* CharmAPITests.swift */; };
+		AA0100000000000000000002 /* VoiceModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0100000000000000000004 /* VoiceModelTests.swift */; };
+		AA0100000000000000000010 /* WidgetVoiceRouteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0100000000000000000011 /* WidgetVoiceRouteTests.swift */; };
+		B1C2D3E4F5061728394A5B6C /* Legacy VoiceModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5061728394A5B6D /* Legacy VoiceModel.swift */; };
+		1B03DB18A7883471C7ED22F5 /* WebRTC in Frameworks */ = {isa = PBXBuildFile; productRef = 1F3A263126CB1FDA902B5718 /* WebRTC */; };
+		A1B2C3D4E5F60718293A4B5E /* LiveKit in Frameworks */ = {isa = PBXBuildFile; productRef = A1B2C3D4E5F60718293A4B5D /* LiveKit */; };
+		221CF907B9AA0DDE44F9962D /* SidebarProfileTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74AA1DF0E6239BF296D34FB5 /* SidebarProfileTests.swift */; };
+		2D3A1EBFDD8050C2EED6D5C7 /* AuthViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F38FFE3EAC9A5FDC33BF8484 /* AuthViewTests.swift */; };
+		398D9234B7A4F559CAEF5196 /* StreamingChatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E4B2891CD9A90827982CFDC /* StreamingChatTests.swift */; };
+		3EF28420BAFCF8490E5B4449 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 994CA96E8BCE6201F43D510A /* AppModel.swift */; };
+		5EB730F5397524D0999FF413 /* AuthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D64F4860BE44AAD10011EDA /* AuthView.swift */; };
+		615F4BBF3F1CCD8DA8496015 /* charm-particles.json in Resources */ = {isa = PBXBuildFile; fileRef = 7B4B1543D4925839543C58E9 /* charm-particles.json */; };
+		63A0D138F6A0FA3C03AC4A6B /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26BF5E1318812DB3B192381B /* HomeView.swift */; };
+		71FFE77FC8344D102B528215 /* CharmAgentApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DC48EAA52BAB29033FC639A /* CharmAgentApp.swift */; };
+		7556238A10C9B2706F596CB9 /* ParticleHeadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA404062DE0BF2AC5793199B /* ParticleHeadView.swift */; };
+		916121F5EA0B7EE8F5199DB8 /* VoiceActivityShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A893D91C09CD40D5268C06E /* VoiceActivityShared.swift */; };
+		A4F16F1236F4F9EEE5BFB803 /* VoiceActivityShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A893D91C09CD40D5268C06E /* VoiceActivityShared.swift */; };
+		B25E628E740BB4D99EB5BF98 /* VoiceModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEEDC8C7FEE62CD21794E4C2 /* VoiceModel.swift */; };
+		C0A7B24A0D91EE2211ABC002 /* ChatModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A7B24A0D91EE2211ABC001 /* ChatModel.swift */; };
+		C0A7B24A0D91EE2211ABC004 /* VoiceStageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A7B24A0D91EE2211ABC003 /* VoiceStageView.swift */; };
+		C0A7B24A0D91EE2211ABC006 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A7B24A0D91EE2211ABC005 /* Theme.swift */; };
+		B62B5AE704896DB08D9C0F97 /* CharmVoiceWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB19AAA20C15510985F958C0 /* CharmVoiceWidget.swift */; };
+		BA6972116C4BBB3187659728 /* CharmVoiceWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 8333E0AA3AEAB3264884CF9F /* CharmVoiceWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		BE3DB21B50B3506016E4909B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B4D3E7523382E67174A8DA4C /* Assets.xcassets */; };
+		E7D87748326D514295A2A322 /* CharmAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA07DD3DDFCA20E3D74167B7 /* CharmAPI.swift */; };
+		EC08A27D856C2FD1BC50144D /* ChatScrollTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BCC5A208E7182BA63B3F447 /* ChatScrollTests.swift */; };
+		FDA5B0518CA3EDDC08925C89 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 460C889CCBBA121FFEBDC754 /* SettingsView.swift */; };
+		A91000000000000000000001 /* AccountUsageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A91000000000000000000002 /* AccountUsageView.swift */; };
+		BADA00000000000000000001 /* MatterSecrets.swift in Sources */ = {isa = PBXBuildFile; fileRef = BADA00000000000000000011 /* MatterSecrets.swift */; };
+		BADA00000000000000000002 /* MatterLightController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BADA00000000000000000012 /* MatterLightController.swift */; };
+		BADA00000000000000000003 /* MatterDevicesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BADA00000000000000000013 /* MatterDevicesView.swift */; };
+		BADA00000000000000000004 /* MatterQRScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = BADA00000000000000000014 /* MatterQRScanner.swift */; };
+		BADA00000000000000000022 /* matter-paa-roots.json in Resources */ = {isa = PBXBuildFile; fileRef = BADA00000000000000000021 /* matter-paa-roots.json */; };
+		FE12A5337CFA86B13865680A /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F294F328F123D088604C59E2 /* ChatView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		4E3C49B7A32670C60A9F1A5D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D14CB1E0AD1E6AD9D9ACBAE1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A660F7C1FC60D1A71C550071;
+			remoteInfo = CharmVoiceWidget;
+		};
+		5C13D29376CC567925AD9E82 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D14CB1E0AD1E6AD9D9ACBAE1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2E9AD576715CFD5FF3848F15;
+			remoteInfo = CharmAgent;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		003DE99C8E499FB403D55675 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				BA6972116C4BBB3187659728 /* CharmVoiceWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		C0A7B24A0D91EE2211ABC010 /* ControlledVoiceSpeech.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/Networking/ControlledVoiceSpeech.swift; sourceTree = "<group>"; };
+		AACD00000000000000000002 /* HomeAssistantNavigationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeAssistantNavigationTests.swift; sourceTree = "<group>"; };
+		4591458C3F1CB6203AC91515 /* HomeAssistantTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeAssistantTests.swift; sourceTree = "<group>"; };
+		64F9BA06A1DE799D7FE6A129 /* HomeAssistantSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/HomeAssistant/HomeAssistantSettingsView.swift; sourceTree = "<group>"; };
+		944C432D1C05838AAC01F16D /* HomeAssistantController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/HomeAssistant/HomeAssistantController.swift; sourceTree = "<group>"; };
+		31FA49A159980ED38ED813EE /* HomeAssistantClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/HomeAssistant/HomeAssistantClient.swift; sourceTree = "<group>"; };
+		AA0100000000000000000003 /* CharmAPITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharmAPITests.swift; sourceTree = "<group>"; };
+		AA0100000000000000000004 /* VoiceModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceModelTests.swift; sourceTree = "<group>"; };
+		AA0100000000000000000011 /* WidgetVoiceRouteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetVoiceRouteTests.swift; sourceTree = "<group>"; };
+		AA0100000000000000000005 /* CharmAgentTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CharmAgentTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1C2D3E4F5061728394A5B6D /* Legacy VoiceModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyVoice/LegacyVoiceModel.swift; sourceTree = SOURCE_ROOT; };
+		0B0FEA1D60C81548E26571F5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		26BF5E1318812DB3B192381B /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Home/HomeView.swift; sourceTree = "<group>"; };
+		2A893D91C09CD40D5268C06E /* VoiceActivityShared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceActivityShared.swift; sourceTree = "<group>"; };
+		460C889CCBBA121FFEBDC754 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Settings/SettingsView.swift; sourceTree = "<group>"; };
+		A91000000000000000000002 /* AccountUsageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Settings/AccountUsageView.swift; sourceTree = "<group>"; };
+		BADA00000000000000000011 /* MatterSecrets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/SystemsAndProtocols/Matter/MatterSecrets.swift; sourceTree = "<group>"; };
+		BADA00000000000000000012 /* MatterLightController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/SystemsAndProtocols/Matter/MatterLightController.swift; sourceTree = "<group>"; };
+		BADA00000000000000000013 /* MatterDevicesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/SystemsAndProtocols/Matter/MatterDevicesView.swift; sourceTree = "<group>"; };
+		BADA00000000000000000014 /* MatterQRScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/SystemsAndProtocols/Matter/MatterQRScanner.swift; sourceTree = "<group>"; };
+		BADA00000000000000000021 /* matter-paa-roots.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "matter-paa-roots.json"; sourceTree = "<group>"; };
+		4D64F4860BE44AAD10011EDA /* AuthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Auth/AuthView.swift; sourceTree = "<group>"; };
+		4DC48EAA52BAB29033FC639A /* CharmAgentApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharmAgentApp.swift; sourceTree = "<group>"; };
+		5BCC5A208E7182BA63B3F447 /* ChatScrollTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatScrollTests.swift; sourceTree = "<group>"; };
+		6E4B2891CD9A90827982CFDC /* StreamingChatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingChatTests.swift; sourceTree = "<group>"; };
+		71F13D50BD1CEF7395B4B85F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		74AA1DF0E6239BF296D34FB5 /* SidebarProfileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarProfileTests.swift; sourceTree = "<group>"; };
+		7B4B1543D4925839543C58E9 /* charm-particles.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "charm-particles.json"; sourceTree = "<group>"; };
+		7E83FCEE6FE228B90BB6210B /* CharmAgent.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = CharmAgent.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8333E0AA3AEAB3264884CF9F /* CharmVoiceWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = CharmVoiceWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		994CA96E8BCE6201F43D510A /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/AppModel.swift; sourceTree = "<group>"; };
+		AB19AAA20C15510985F958C0 /* CharmVoiceWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharmVoiceWidget.swift; sourceTree = "<group>"; };
+		B4D3E7523382E67174A8DA4C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		CA404062DE0BF2AC5793199B /* ParticleHeadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Voice/ParticleHeadView.swift; sourceTree = "<group>"; };
+		C0A7B24A0D91EE2211ABC001 /* ChatModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Chat/ChatModel.swift; sourceTree = "<group>"; };
+		C0A7B24A0D91EE2211ABC003 /* VoiceStageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Voice/VoiceStageView.swift; sourceTree = "<group>"; };
+		C0A7B24A0D91EE2211ABC005 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/Theme.swift; sourceTree = "<group>"; };
+		DEEDC8C7FEE62CD21794E4C2 /* VoiceModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Voice/VoiceModel.swift; sourceTree = "<group>"; };
+		F294F328F123D088604C59E2 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Chat/ChatView.swift; sourceTree = "<group>"; };
+		F38FFE3EAC9A5FDC33BF8484 /* AuthViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthViewTests.swift; sourceTree = "<group>"; };
+		FA07DD3DDFCA20E3D74167B7 /* CharmAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/Networking/CharmAPI.swift; sourceTree = "<group>"; };
+		FCAF58BC2C9E9548999C3F6D /* CharmAgentUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CharmAgentUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		8EE9AB1539876D4E96E3A146 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1B2C3D4E5F60718293A4B5E /* LiveKit in Frameworks */,
+				1B03DB18A7883471C7ED22F5 /* WebRTC in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		AA0100000000000000000006 /* CharmAgentTests */ = {
+			isa = PBXGroup;
+			children = (
+				4591458C3F1CB6203AC91515 /* HomeAssistantTests.swift */,
+				AA0100000000000000000003 /* CharmAPITests.swift */,
+				AA0100000000000000000004 /* VoiceModelTests.swift */,
+				AA0100000000000000000011 /* WidgetVoiceRouteTests.swift */,
+			);
+			path = CharmAgentTests;
+			sourceTree = "<group>";
+		};
+		ABCDEF0123456789ABCDEF01 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				2A893D91C09CD40D5268C06E /* VoiceActivityShared.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		0E4F9B805ED514974A26B360 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				7B4B1543D4925839543C58E9 /* charm-particles.json */,
+				BADA00000000000000000021 /* matter-paa-roots.json */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		177688582077C7CA63AEFA5C /* CharmVoiceWidget */ = {
+			isa = PBXGroup;
+			children = (
+				AB19AAA20C15510985F958C0 /* CharmVoiceWidget.swift */,
+				0B0FEA1D60C81548E26571F5 /* Info.plist */,
+			);
+			path = CharmVoiceWidget;
+			sourceTree = "<group>";
+		};
+		3CA789F22BBE7E5C9ED5EE27 = {
+			isa = PBXGroup;
+			children = (
+				498332F4174C6EF8C34A6575 /* CharmAgent */,
+				44057C0C206F02E9FE4A6A5F /* CharmAgentUITests */,
+				AA0100000000000000000006 /* CharmAgentTests */,
+				177688582077C7CA63AEFA5C /* CharmVoiceWidget */,
+				ABCDEF0123456789ABCDEF01 /* Shared */,
+				B1C2D3E4F5061728394A5B6D /* Legacy VoiceModel.swift */,
+				655DD08CDF685D4819EAB905 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		44057C0C206F02E9FE4A6A5F /* CharmAgentUITests */ = {
+			isa = PBXGroup;
+			children = (
+				F38FFE3EAC9A5FDC33BF8484 /* AuthViewTests.swift */,
+				AACD00000000000000000002 /* HomeAssistantNavigationTests.swift */,
+				5BCC5A208E7182BA63B3F447 /* ChatScrollTests.swift */,
+				74AA1DF0E6239BF296D34FB5 /* SidebarProfileTests.swift */,
+				6E4B2891CD9A90827982CFDC /* StreamingChatTests.swift */,
+			);
+			path = CharmAgentUITests;
+			sourceTree = "<group>";
+		};
+		498332F4174C6EF8C34A6575 /* CharmAgent */ = {
+			isa = PBXGroup;
+			children = (
+				64F9BA06A1DE799D7FE6A129 /* HomeAssistantSettingsView.swift */,
+				944C432D1C05838AAC01F16D /* HomeAssistantController.swift */,
+				31FA49A159980ED38ED813EE /* HomeAssistantClient.swift */,
+				994CA96E8BCE6201F43D510A /* AppModel.swift */,
+				B4D3E7523382E67174A8DA4C /* Assets.xcassets */,
+				4D64F4860BE44AAD10011EDA /* AuthView.swift */,
+				4DC48EAA52BAB29033FC639A /* CharmAgentApp.swift */,
+				FA07DD3DDFCA20E3D74167B7 /* CharmAPI.swift */,
+				C0A7B24A0D91EE2211ABC010 /* ControlledVoiceSpeech.swift */,
+				C0A7B24A0D91EE2211ABC001 /* ChatModel.swift */,
+				F294F328F123D088604C59E2 /* ChatView.swift */,
+				26BF5E1318812DB3B192381B /* HomeView.swift */,
+				71F13D50BD1CEF7395B4B85F /* Info.plist */,
+				CA404062DE0BF2AC5793199B /* ParticleHeadView.swift */,
+				460C889CCBBA121FFEBDC754 /* SettingsView.swift */,
+				A91000000000000000000002 /* AccountUsageView.swift */,
+				BADA00000000000000000011 /* MatterSecrets.swift */,
+				BADA00000000000000000012 /* MatterLightController.swift */,
+				BADA00000000000000000013 /* MatterDevicesView.swift */,
+				BADA00000000000000000014 /* MatterQRScanner.swift */,
+				C0A7B24A0D91EE2211ABC005 /* Theme.swift */,
+				DEEDC8C7FEE62CD21794E4C2 /* VoiceModel.swift */,
+				C0A7B24A0D91EE2211ABC003 /* VoiceStageView.swift */,
+				0E4F9B805ED514974A26B360 /* Resources */,
+			);
+			path = CharmAgent;
+			sourceTree = "<group>";
+		};
+		655DD08CDF685D4819EAB905 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				7E83FCEE6FE228B90BB6210B /* CharmAgent.app */,
+				FCAF58BC2C9E9548999C3F6D /* CharmAgentUITests.xctest */,
+				AA0100000000000000000005 /* CharmAgentTests.xctest */,
+				8333E0AA3AEAB3264884CF9F /* CharmVoiceWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AA0100000000000000000007 /* CharmAgentTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA0100000000000000000008 /* Build configuration list for PBXNativeTarget "CharmAgentTests" */;
+			buildPhases = (AA0100000000000000000009 /* Sources */, );
+			buildRules = ();
+			dependencies = (909A3318CFD5AD453D88EF0E /* PBXTargetDependency */, );
+			name = CharmAgentTests;
+			packageProductDependencies = ();
+			productName = CharmAgentTests;
+			productReference = AA0100000000000000000005 /* CharmAgentTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		2E9AD576715CFD5FF3848F15 /* CharmAgent */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 76082570EF50D7C738C43E62 /* Build configuration list for PBXNativeTarget "CharmAgent" */;
+			buildPhases = (
+				DBBB015562E8C5754E7A8C97 /* Sources */,
+				64FE6AC85F092D8EF869492F /* Resources */,
+				8EE9AB1539876D4E96E3A146 /* Frameworks */,
+				003DE99C8E499FB403D55675 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BFEFF6645BD812EF44E96C3D /* PBXTargetDependency */,
+			);
+			name = CharmAgent;
+			packageProductDependencies = (
+				A1B2C3D4E5F60718293A4B5D /* LiveKit */,
+				1F3A263126CB1FDA902B5718 /* WebRTC */,
+			);
+			productName = CharmAgent;
+			productReference = 7E83FCEE6FE228B90BB6210B /* CharmAgent.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A660F7C1FC60D1A71C550071 /* CharmVoiceWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B318CA83654BD37E941FD10A /* Build configuration list for PBXNativeTarget "CharmVoiceWidget" */;
+			buildPhases = (
+				0D41338F075E24E6AD18F2C3 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CharmVoiceWidget;
+			packageProductDependencies = (
+			);
+			productName = CharmVoiceWidget;
+			productReference = 8333E0AA3AEAB3264884CF9F /* CharmVoiceWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		FA33364B9F81817CD3CBC0EF /* CharmAgentUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4CCEFC0D1FE0F28FD03C30C9 /* Build configuration list for PBXNativeTarget "CharmAgentUITests" */;
+			buildPhases = (
+				C492C76477A991A6DD7EF1CF /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				909A3318CFD5AD453D88EF0E /* PBXTargetDependency */,
+			);
+			name = CharmAgentUITests;
+			packageProductDependencies = (
+			);
+			productName = CharmAgentUITests;
+			productReference = FCAF58BC2C9E9548999C3F6D /* CharmAgentUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D14CB1E0AD1E6AD9D9ACBAE1 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					AA0100000000000000000007 = {
+						TestTargetID = 2E9AD576715CFD5FF3848F15;
+					};
+					2E9AD576715CFD5FF3848F15 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					A660F7C1FC60D1A71C550071 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					FA33364B9F81817CD3CBC0EF = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+						TestTargetID = 2E9AD576715CFD5FF3848F15;
+					};
+				};
+			};
+			buildConfigurationList = AEA28412A0174634047C233E /* Build configuration list for PBXProject "CharmAgent" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 3CA789F22BBE7E5C9ED5EE27;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A1B2C3D4E5F60718293A4B5C /* XCRemoteSwiftPackageReference "client-sdk-swift" */,
+				2D64204803BB40B7717645A3 /* XCLocalSwiftPackageReference "Packages/WebRTC" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 655DD08CDF685D4819EAB905 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				2E9AD576715CFD5FF3848F15 /* CharmAgent */,
+				A660F7C1FC60D1A71C550071 /* CharmVoiceWidget */,
+				FA33364B9F81817CD3CBC0EF /* CharmAgentUITests */,
+				AA0100000000000000000007 /* CharmAgentTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		64FE6AC85F092D8EF869492F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BE3DB21B50B3506016E4909B /* Assets.xcassets in Resources */,
+				615F4BBF3F1CCD8DA8496015 /* charm-particles.json in Resources */,
+				BADA00000000000000000022 /* matter-paa-roots.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		AA0100000000000000000009 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0100000000000000000001 /* CharmAPITests.swift in Sources */,
+				BDAEAF833968C4C3347B6528 /* HomeAssistantTests.swift in Sources */,
+				AA0100000000000000000002 /* VoiceModelTests.swift in Sources */,
+				AA0100000000000000000010 /* WidgetVoiceRouteTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0D41338F075E24E6AD18F2C3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B62B5AE704896DB08D9C0F97 /* CharmVoiceWidget.swift in Sources */,
+				916121F5EA0B7EE8F5199DB8 /* VoiceActivityShared.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C492C76477A991A6DD7EF1CF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2D3A1EBFDD8050C2EED6D5C7 /* AuthViewTests.swift in Sources */,
+				AACD00000000000000000001 /* HomeAssistantNavigationTests.swift in Sources */,
+				EC08A27D856C2FD1BC50144D /* ChatScrollTests.swift in Sources */,
+				221CF907B9AA0DDE44F9962D /* SidebarProfileTests.swift in Sources */,
+				398D9234B7A4F559CAEF5196 /* StreamingChatTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DBBB015562E8C5754E7A8C97 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3EF28420BAFCF8490E5B4449 /* AppModel.swift in Sources */,
+				0EC1A9AB11E79070FECF5614 /* HomeAssistantSettingsView.swift in Sources */,
+				6A6F1CD71C78AF6361C9C52D /* HomeAssistantController.swift in Sources */,
+				C3BDFC04D36A10D618EF214C /* HomeAssistantClient.swift in Sources */,
+				5EB730F5397524D0999FF413 /* AuthView.swift in Sources */,
+				E7D87748326D514295A2A322 /* CharmAPI.swift in Sources */,
+				C0A7B24A0D91EE2211ABC011 /* ControlledVoiceSpeech.swift in Sources */,
+				71FFE77FC8344D102B528215 /* CharmAgentApp.swift in Sources */,
+				FE12A5337CFA86B13865680A /* ChatView.swift in Sources */,
+				C0A7B24A0D91EE2211ABC002 /* ChatModel.swift in Sources */,
+				63A0D138F6A0FA3C03AC4A6B /* HomeView.swift in Sources */,
+				7556238A10C9B2706F596CB9 /* ParticleHeadView.swift in Sources */,
+				FDA5B0518CA3EDDC08925C89 /* SettingsView.swift in Sources */,
+				A91000000000000000000001 /* AccountUsageView.swift in Sources */,
+				BADA00000000000000000001 /* MatterSecrets.swift in Sources */,
+				BADA00000000000000000002 /* MatterLightController.swift in Sources */,
+				BADA00000000000000000003 /* MatterDevicesView.swift in Sources */,
+				BADA00000000000000000004 /* MatterQRScanner.swift in Sources */,
+				C0A7B24A0D91EE2211ABC006 /* Theme.swift in Sources */,
+				A4F16F1236F4F9EEE5BFB803 /* VoiceActivityShared.swift in Sources */,
+				B25E628E740BB4D99EB5BF98 /* VoiceModel.swift in Sources */,
+				B1C2D3E4F5061728394A5B6C /* Legacy VoiceModel.swift in Sources */,
+				C0A7B24A0D91EE2211ABC004 /* VoiceStageView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		909A3318CFD5AD453D88EF0E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2E9AD576715CFD5FF3848F15 /* CharmAgent */;
+			targetProxy = 5C13D29376CC567925AD9E82 /* PBXContainerItemProxy */;
+		};
+		BFEFF6645BD812EF44E96C3D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A660F7C1FC60D1A71C550071 /* CharmVoiceWidget */;
+			targetProxy = 4E3C49B7A32670C60A9F1A5D /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		AA010000000000000000000A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks", );
+				PRODUCT_BUNDLE_IDENTIFIER = net.charmtechnology.agent.native.Tests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CharmAgent.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CharmAgent";
+			};
+			name = Debug;
+		};
+		AA010000000000000000000B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks", );
+				PRODUCT_BUNDLE_IDENTIFIER = net.charmtechnology.agent.native.Tests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CharmAgent.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CharmAgent";
+			};
+			name = Release;
+		};
+		4A7220734BF125199A45000C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = CharmVoiceWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = net.charmtechnology.agent.native.CharmVoiceWidget;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		58233D7D34929F13197264EF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+			CURRENT_PROJECT_VERSION = 43;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+			MARKETING_VERSION = 0.2.42;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		6F3FD7BF5059FE7580B2C7A7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CHARM_DEBUG_API_ORIGIN = "http://192.168.10.148:8000";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = CharmAgent/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = net.charmtechnology.agent.native;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		74183010E6BFAD0427CDD48B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = net.charmtechnology.agent.native.UITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = CharmAgent;
+			};
+			name = Debug;
+		};
+		7568BDB349AB4D76FA656E65 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+			CURRENT_PROJECT_VERSION = 43;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+			MARKETING_VERSION = 0.2.42;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		D25534D7CC36C5622DB6DC8A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = net.charmtechnology.agent.native.UITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = CharmAgent;
+			};
+			name = Release;
+		};
+		E9307CC5009B365D56AB41B1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CHARM_DEBUG_API_ORIGIN = "";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = CharmAgent/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = net.charmtechnology.agent.native;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		ED5BDF10E6F0F6D7B90D4A0D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = CharmVoiceWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = net.charmtechnology.agent.native.CharmVoiceWidget;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		AA0100000000000000000008 /* Build configuration list for PBXNativeTarget "CharmAgentTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA010000000000000000000A /* Debug */,
+				AA010000000000000000000B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4CCEFC0D1FE0F28FD03C30C9 /* Build configuration list for PBXNativeTarget "CharmAgentUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				74183010E6BFAD0427CDD48B /* Debug */,
+				D25534D7CC36C5622DB6DC8A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		76082570EF50D7C738C43E62 /* Build configuration list for PBXNativeTarget "CharmAgent" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6F3FD7BF5059FE7580B2C7A7 /* Debug */,
+				E9307CC5009B365D56AB41B1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		AEA28412A0174634047C233E /* Build configuration list for PBXProject "CharmAgent" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7568BDB349AB4D76FA656E65 /* Debug */,
+				58233D7D34929F13197264EF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B318CA83654BD37E941FD10A /* Build configuration list for PBXNativeTarget "CharmVoiceWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				ED5BDF10E6F0F6D7B90D4A0D /* Debug */,
+				4A7220734BF125199A45000C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		2D64204803BB40B7717645A3 /* XCLocalSwiftPackageReference "Packages/WebRTC" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/WebRTC;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A1B2C3D4E5F60718293A4B5C /* XCRemoteSwiftPackageReference "client-sdk-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/livekit/client-sdk-swift.git";
+			requirement = {kind = exactVersion; version = 2.17.0; };
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A1B2C3D4E5F60718293A4B5D /* LiveKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1B2C3D4E5F60718293A4B5C /* XCRemoteSwiftPackageReference "client-sdk-swift" */;
+			productName = LiveKit;
+		};
+		1F3A263126CB1FDA902B5718 /* WebRTC */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = WebRTC;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = D14CB1E0AD1E6AD9D9ACBAE1 /* Project object */;
+}

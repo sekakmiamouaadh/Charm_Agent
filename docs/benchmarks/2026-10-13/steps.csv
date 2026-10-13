@@ -1,0 +1,99 @@
+release,case,step,name,category,start_ms,end_ms,duration_ms,start_utc,end_utc,measurement
+0597f2733136,on,1,Audio/transcript delivery + preparation wait (combined),input_wait,0.0,4122.435,4122.435,2026-10-12T21:47:07.852716+00:00,2026-10-12T21:47:11.975151+00:00,cross_clock_span
+0597f2733136,on,2,Local memory/preferences/overview + house snapshot + quota/access checks (combined),local,4122.435,4260.251,137.816,2026-10-12T21:47:11.975151+00:00,2026-10-12T21:47:12.112967+00:00,server_boundary_span
+0597f2733136,on,3,Actor / tool planning 1,model,4260.251,5897.967,1637.716,2026-10-12T21:47:12.112967+00:00,2026-10-12T21:47:13.750683+00:00,server_boundary_span
+0597f2733136,on,4,Actor usage settlement + fresh review preparation (combined),local,5897.967,5951.621,53.654,2026-10-12T21:47:13.750683+00:00,2026-10-12T21:47:13.804337+00:00,server_boundary_span
+0597f2733136,on,5,Semantic action review,model,5951.621,7557.818,1606.197,2026-10-12T21:47:13.804337+00:00,2026-10-12T21:47:15.410534+00:00,server_boundary_span
+0597f2733136,on,6,"Usage settlement, authorization/write gate, command creation (combined)",local,7557.818,7596.292,38.474,2026-10-12T21:47:15.410534+00:00,2026-10-12T21:47:15.449008+00:00,server_boundary_span
+0597f2733136,on,7,Command dispatch + simulated state observation,device,7596.292,7659.803,63.511,2026-10-12T21:47:15.449008+00:00,2026-10-12T21:47:15.512519+00:00,server_boundary_span
+0597f2733136,on,8,Read verified receipt + render result (combined),local,7659.803,7730.104,70.301,2026-10-12T21:47:15.512519+00:00,2026-10-12T21:47:15.582820+00:00,server_boundary_span
+0597f2733136,on,9,Future completion + monitor poll (combined),local,7730.104,7820.445,90.341,2026-10-12T21:47:15.582820+00:00,2026-10-12T21:47:15.673161+00:00,server_boundary_span
+0597f2733136,on,10,Result handoff + GPT Live generation + delivery (combined),voice_output,7820.445,9919.284,2098.839,2026-10-12T21:47:15.673161+00:00,2026-10-12T21:47:17.772000+00:00,cross_clock_span
+0597f2733136,off,1,Audio/transcript delivery + preparation wait (combined),input_wait,0.0,4128.459,4128.459,2026-10-12T21:47:34.847493+00:00,2026-10-12T21:47:38.975952+00:00,cross_clock_span
+0597f2733136,off,2,Local memory/preferences/overview + house snapshot + quota/access checks (combined),local,4128.459,4201.37,72.911,2026-10-12T21:47:38.975952+00:00,2026-10-12T21:47:39.048863+00:00,server_boundary_span
+0597f2733136,off,3,Actor / tool planning 1,model,4201.37,5588.434,1387.064,2026-10-12T21:47:39.048863+00:00,2026-10-12T21:47:40.435927+00:00,server_boundary_span
+0597f2733136,off,4,Actor usage settlement + fresh review preparation (combined),local,5588.434,5693.354,104.919,2026-10-12T21:47:40.435927+00:00,2026-10-12T21:47:40.540846+00:00,server_boundary_span
+0597f2733136,off,5,Semantic action review,model,5693.354,7078.419,1385.066,2026-10-12T21:47:40.540846+00:00,2026-10-12T21:47:41.925912+00:00,server_boundary_span
+0597f2733136,off,6,"Usage settlement, authorization/write gate, command creation (combined)",local,7078.419,7139.286,60.867,2026-10-12T21:47:41.925912+00:00,2026-10-12T21:47:41.986779+00:00,server_boundary_span
+0597f2733136,off,7,Command dispatch + simulated state observation,device,7139.286,7312.626,173.34,2026-10-12T21:47:41.986779+00:00,2026-10-12T21:47:42.160119+00:00,server_boundary_span
+0597f2733136,off,8,Read verified receipt + render result (combined),local,7312.626,7373.155,60.528,2026-10-12T21:47:42.160119+00:00,2026-10-12T21:47:42.220647+00:00,server_boundary_span
+0597f2733136,off,9,Future completion + monitor poll (combined),local,7373.155,7421.354,48.2,2026-10-12T21:47:42.220647+00:00,2026-10-12T21:47:42.268847+00:00,server_boundary_span
+0597f2733136,off,10,Result handoff + GPT Live generation + delivery (combined),voice_output,7421.354,9558.607,2137.253,2026-10-12T21:47:42.268847+00:00,2026-10-12T21:47:44.406100+00:00,cross_clock_span
+0597f2733136,timer,1,Audio/transcript delivery + preparation wait (combined),input_wait,0.0,3887.384,3887.384,2026-10-12T21:48:04.092685+00:00,2026-10-12T21:48:07.980069+00:00,cross_clock_span
+0597f2733136,timer,2,Local memory/preferences/overview + house snapshot + quota/access checks (combined),local,3887.384,3944.274,56.89,2026-10-12T21:48:07.980069+00:00,2026-10-12T21:48:08.036959+00:00,server_boundary_span
+0597f2733136,timer,3,Actor / tool planning 1,model,3944.274,6140.025,2195.751,2026-10-12T21:48:08.036959+00:00,2026-10-12T21:48:10.232710+00:00,server_boundary_span
+0597f2733136,timer,4,Actor / tool planning 1 ends → Actor / tool planning 2 starts,local,6140.025,6207.249,67.224,2026-10-12T21:48:10.232710+00:00,2026-10-12T21:48:10.299934+00:00,server_boundary_span
+0597f2733136,timer,5,Actor / tool planning 2,model,6207.249,7626.302,1419.053,2026-10-12T21:48:10.299934+00:00,2026-10-12T21:48:11.718987+00:00,server_boundary_span
+0597f2733136,timer,6,Actor usage settlement + fresh review preparation (combined),local,7626.302,7725.168,98.866,2026-10-12T21:48:11.718987+00:00,2026-10-12T21:48:11.817853+00:00,server_boundary_span
+0597f2733136,timer,7,Semantic action review,model,7725.168,10713.632,2988.464,2026-10-12T21:48:11.817853+00:00,2026-10-12T21:48:14.806317+00:00,server_boundary_span
+0597f2733136,timer,8,"Review settlement, authorization/write gate, schedule creation (combined)",local,10713.632,10776.786,63.154,2026-10-12T21:48:14.806317+00:00,2026-10-12T21:48:14.869471+00:00,server_boundary_span
+0597f2733136,timer,9,Schedule committed → Schedule tool returns,local,10776.786,10789.776,12.99,2026-10-12T21:48:14.869471+00:00,2026-10-12T21:48:14.882461+00:00,server_boundary_span
+0597f2733136,timer,10,Schedule tool returns → Actor / final answer starts,local,10789.776,10812.134,22.358,2026-10-12T21:48:14.882461+00:00,2026-10-12T21:48:14.904819+00:00,server_boundary_span
+0597f2733136,timer,11,Actor / final answer,model,10812.134,11825.256,1013.122,2026-10-12T21:48:14.904819+00:00,2026-10-12T21:48:15.917941+00:00,server_boundary_span
+0597f2733136,timer,12,Actor / final answer ends → Agent completes receipt,local,11825.256,11842.409,17.153,2026-10-12T21:48:15.917941+00:00,2026-10-12T21:48:15.935094+00:00,server_boundary_span
+0597f2733136,timer,13,Future completion + monitor poll (combined),local,11842.409,11857.662,15.253,2026-10-12T21:48:15.935094+00:00,2026-10-12T21:48:15.950347+00:00,server_boundary_span
+0597f2733136,timer,14,Result handoff + GPT Live generation + delivery (combined),voice_output,11857.662,13314.015,1456.353,2026-10-12T21:48:15.950347+00:00,2026-10-12T21:48:17.406700+00:00,cross_clock_span
+787698568e24,on,1,Audio/transcript delivery + preparation wait (combined),input_wait,0.0,2040.947,2040.947,2026-10-12T21:57:23.105016+00:00,2026-10-12T21:57:25.145963+00:00,cross_clock_span
+787698568e24,on,2,Local memory/preferences/overview + house snapshot + quota/access checks (combined),local,2040.947,2284.653,243.706,2026-10-12T21:57:25.145963+00:00,2026-10-12T21:57:25.389669+00:00,server_boundary_span
+787698568e24,on,3,Actor / tool planning 1,model,2284.653,3456.151,1171.498,2026-10-12T21:57:25.389669+00:00,2026-10-12T21:57:26.561167+00:00,server_boundary_span
+787698568e24,on,4,Actor usage settlement + fresh review preparation (combined),local,3456.151,3534.17,78.019,2026-10-12T21:57:26.561167+00:00,2026-10-12T21:57:26.639186+00:00,server_boundary_span
+787698568e24,on,5,Semantic action review,model,3534.17,5832.412,2298.242,2026-10-12T21:57:26.639186+00:00,2026-10-12T21:57:28.937428+00:00,server_boundary_span
+787698568e24,on,6,"Usage settlement, authorization/write gate, command creation (combined)",local,5832.412,5872.409,39.997,2026-10-12T21:57:28.937428+00:00,2026-10-12T21:57:28.977425+00:00,server_boundary_span
+787698568e24,on,7,Command dispatch + simulated state observation,device,5872.409,5921.714,49.305,2026-10-12T21:57:28.977425+00:00,2026-10-12T21:57:29.026730+00:00,server_boundary_span
+787698568e24,on,8,Read verified receipt + render result (combined),local,5921.714,5994.692,72.978,2026-10-12T21:57:29.026730+00:00,2026-10-12T21:57:29.099708+00:00,server_boundary_span
+787698568e24,on,9,Future completion + monitor poll (combined),local,5994.692,6052.566,57.874,2026-10-12T21:57:29.099708+00:00,2026-10-12T21:57:29.157582+00:00,server_boundary_span
+787698568e24,on,10,Result handoff + GPT Live generation + delivery (combined),voice_output,6052.566,9646.084,3593.518,2026-10-12T21:57:29.157582+00:00,2026-10-12T21:57:32.751100+00:00,cross_clock_span
+787698568e24,off,1,Audio/transcript delivery + preparation wait (combined),input_wait,0.0,2005.767,2005.767,2026-10-12T21:57:57.919993+00:00,2026-10-12T21:57:59.925760+00:00,cross_clock_span
+787698568e24,off,2,Local memory/preferences/overview + house snapshot + quota/access checks (combined),local,2005.767,2089.922,84.155,2026-10-12T21:57:59.925760+00:00,2026-10-12T21:58:00.009915+00:00,server_boundary_span
+787698568e24,off,3,Actor / tool planning 1,model,2089.922,3973.076,1883.154,2026-10-12T21:58:00.009915+00:00,2026-10-12T21:58:01.893069+00:00,server_boundary_span
+787698568e24,off,4,Actor usage settlement + fresh review preparation (combined),local,3973.076,4033.864,60.788,2026-10-12T21:58:01.893069+00:00,2026-10-12T21:58:01.953857+00:00,server_boundary_span
+787698568e24,off,5,Semantic action review,model,4033.864,6188.219,2154.355,2026-10-12T21:58:01.953857+00:00,2026-10-12T21:58:04.108212+00:00,server_boundary_span
+787698568e24,off,6,"Usage settlement, authorization/write gate, command creation (combined)",local,6188.219,6228.531,40.311,2026-10-12T21:58:04.108212+00:00,2026-10-12T21:58:04.148523+00:00,server_boundary_span
+787698568e24,off,7,Command dispatch + simulated state observation,device,6228.531,6344.147,115.617,2026-10-12T21:58:04.148523+00:00,2026-10-12T21:58:04.264140+00:00,server_boundary_span
+787698568e24,off,8,Read verified receipt + render result (combined),local,6344.147,6453.575,109.428,2026-10-12T21:58:04.264140+00:00,2026-10-12T21:58:04.373568+00:00,server_boundary_span
+787698568e24,off,9,Future completion + monitor poll (combined),local,6453.575,6528.974,75.399,2026-10-12T21:58:04.373568+00:00,2026-10-12T21:58:04.448967+00:00,server_boundary_span
+787698568e24,off,10,Result handoff + GPT Live generation + delivery (combined),voice_output,6528.974,9239.707,2710.733,2026-10-12T21:58:04.448967+00:00,2026-10-12T21:58:07.159700+00:00,cross_clock_span
+787698568e24,timer,1,Audio/transcript delivery + preparation wait (combined),input_wait,0.0,2194.999,2194.999,2026-10-12T21:58:34.945785+00:00,2026-10-12T21:58:37.140784+00:00,cross_clock_span
+787698568e24,timer,2,Local memory/preferences/overview + house snapshot + quota/access checks (combined),local,2194.999,2348.951,153.952,2026-10-12T21:58:37.140784+00:00,2026-10-12T21:58:37.294736+00:00,server_boundary_span
+787698568e24,timer,3,Actor / tool planning 1,model,2348.951,5464.661,3115.71,2026-10-12T21:58:37.294736+00:00,2026-10-12T21:58:40.410446+00:00,server_boundary_span
+787698568e24,timer,4,Actor usage settlement + fresh review preparation (combined),local,5464.661,5565.935,101.274,2026-10-12T21:58:40.410446+00:00,2026-10-12T21:58:40.511720+00:00,server_boundary_span
+787698568e24,timer,5,Semantic action review,model,5565.935,8763.721,3197.786,2026-10-12T21:58:40.511720+00:00,2026-10-12T21:58:43.709506+00:00,server_boundary_span
+787698568e24,timer,6,"Review settlement, authorization/write gate, schedule creation (combined)",local,8763.721,8805.72,41.999,2026-10-12T21:58:43.709506+00:00,2026-10-12T21:58:43.751505+00:00,server_boundary_span
+787698568e24,timer,7,Schedule committed → Schedule tool returns,local,8805.72,8813.997,8.277,2026-10-12T21:58:43.751505+00:00,2026-10-12T21:58:43.759782+00:00,server_boundary_span
+787698568e24,timer,8,Schedule tool returns → Actor / final answer starts,local,8813.997,8848.107,34.11,2026-10-12T21:58:43.759782+00:00,2026-10-12T21:58:43.793892+00:00,server_boundary_span
+787698568e24,timer,9,Actor / final answer,model,8848.107,10042.039,1193.932,2026-10-12T21:58:43.793892+00:00,2026-10-12T21:58:44.987824+00:00,server_boundary_span
+787698568e24,timer,10,Actor / final answer ends → Agent completes receipt,local,10042.039,10070.005,27.966,2026-10-12T21:58:44.987824+00:00,2026-10-12T21:58:45.015790+00:00,server_boundary_span
+787698568e24,timer,11,Future completion + monitor poll (combined),local,10070.005,10109.175,39.17,2026-10-12T21:58:45.015790+00:00,2026-10-12T21:58:45.054960+00:00,server_boundary_span
+787698568e24,timer,12,Result handoff + GPT Live generation + delivery (combined),voice_output,10109.175,12601.615,2492.44,2026-10-12T21:58:45.054960+00:00,2026-10-12T21:58:47.547400+00:00,cross_clock_span
+3ca12fa37abc,on,1,Audio/transcript delivery + preparation wait (combined),input_wait,0.0,2057.116,2057.116,2026-10-12T22:12:06.601716+00:00,2026-10-12T22:12:08.658832+00:00,cross_clock_span
+3ca12fa37abc,on,2,Local memory/preferences/overview + house snapshot + quota/access checks (combined),local,2057.116,2218.502,161.386,2026-10-12T22:12:08.658832+00:00,2026-10-12T22:12:08.820218+00:00,server_boundary_span
+3ca12fa37abc,on,3,Actor / tool planning 1,model,2218.502,3698.166,1479.664,2026-10-12T22:12:08.820218+00:00,2026-10-12T22:12:10.299882+00:00,server_boundary_span
+3ca12fa37abc,on,4,Actor usage settlement + fresh review preparation (combined),local,3698.166,3776.221,78.055,2026-10-12T22:12:10.299882+00:00,2026-10-12T22:12:10.377937+00:00,server_boundary_span
+3ca12fa37abc,on,5,Semantic action review,model,3776.221,5194.732,1418.511,2026-10-12T22:12:10.377937+00:00,2026-10-12T22:12:11.796448+00:00,server_boundary_span
+3ca12fa37abc,on,6,"Usage settlement, authorization/write gate, command creation (combined)",local,5194.732,5234.297,39.565,2026-10-12T22:12:11.796448+00:00,2026-10-12T22:12:11.836013+00:00,server_boundary_span
+3ca12fa37abc,on,7,Command dispatch + simulated state observation,device,5234.297,5321.438,87.141,2026-10-12T22:12:11.836013+00:00,2026-10-12T22:12:11.923154+00:00,server_boundary_span
+3ca12fa37abc,on,8,Read verified receipt + render result (combined),local,5321.438,5353.278,31.84,2026-10-12T22:12:11.923154+00:00,2026-10-12T22:12:11.954994+00:00,server_boundary_span
+3ca12fa37abc,on,9,Future completion + monitor poll (combined),local,5353.278,5453.616,100.338,2026-10-12T22:12:11.954994+00:00,2026-10-12T22:12:12.055332+00:00,server_boundary_span
+3ca12fa37abc,on,10,Result handoff + GPT Live generation + delivery (combined),voice_output,5453.616,6256.284,802.668,2026-10-12T22:12:12.055332+00:00,2026-10-12T22:12:12.858000+00:00,cross_clock_span
+3ca12fa37abc,off,1,Audio/transcript delivery + preparation wait (combined),input_wait,0.0,2035.9,2035.9,2026-10-12T22:12:33.822293+00:00,2026-10-12T22:12:35.858193+00:00,cross_clock_span
+3ca12fa37abc,off,2,Local memory/preferences/overview + house snapshot + quota/access checks (combined),local,2035.9,2120.705,84.805,2026-10-12T22:12:35.858193+00:00,2026-10-12T22:12:35.942998+00:00,server_boundary_span
+3ca12fa37abc,off,3,Actor / tool planning 1,model,2120.705,3540.236,1419.531,2026-10-12T22:12:35.942998+00:00,2026-10-12T22:12:37.362529+00:00,server_boundary_span
+3ca12fa37abc,off,4,Actor usage settlement + fresh review preparation (combined),local,3540.236,3595.23,54.994,2026-10-12T22:12:37.362529+00:00,2026-10-12T22:12:37.417523+00:00,server_boundary_span
+3ca12fa37abc,off,5,Semantic action review,model,3595.23,5335.532,1740.302,2026-10-12T22:12:37.417523+00:00,2026-10-12T22:12:39.157825+00:00,server_boundary_span
+3ca12fa37abc,off,6,"Usage settlement, authorization/write gate, command creation (combined)",local,5335.532,5402.289,66.757,2026-10-12T22:12:39.157825+00:00,2026-10-12T22:12:39.224582+00:00,server_boundary_span
+3ca12fa37abc,off,7,Command dispatch + simulated state observation,device,5402.289,5475.722,73.433,2026-10-12T22:12:39.224582+00:00,2026-10-12T22:12:39.298015+00:00,server_boundary_span
+3ca12fa37abc,off,8,Read verified receipt + render result (combined),local,5475.722,5539.374,63.652,2026-10-12T22:12:39.298015+00:00,2026-10-12T22:12:39.361667+00:00,server_boundary_span
+3ca12fa37abc,off,9,Future completion + monitor poll (combined),local,5539.374,5655.856,116.482,2026-10-12T22:12:39.361667+00:00,2026-10-12T22:12:39.478149+00:00,server_boundary_span
+3ca12fa37abc,off,10,Result handoff + GPT Live generation + delivery (combined),voice_output,5655.856,6459.707,803.851,2026-10-12T22:12:39.478149+00:00,2026-10-12T22:12:40.282000+00:00,cross_clock_span
+3ca12fa37abc,timer,1,Audio/transcript delivery + preparation wait (combined),input_wait,0.0,1994.385,1994.385,2026-10-12T22:13:04.799985+00:00,2026-10-12T22:13:06.794370+00:00,cross_clock_span
+3ca12fa37abc,timer,2,Local memory/preferences/overview + house snapshot + quota/access checks (combined),local,1994.385,2075.681,81.296,2026-10-12T22:13:06.794370+00:00,2026-10-12T22:13:06.875666+00:00,server_boundary_span
+3ca12fa37abc,timer,3,Actor / tool planning 1,model,2075.681,3896.153,1820.472,2026-10-12T22:13:06.875666+00:00,2026-10-12T22:13:08.696138+00:00,server_boundary_span
+3ca12fa37abc,timer,4,Actor usage settlement + fresh review preparation (combined),local,3896.153,3965.851,69.698,2026-10-12T22:13:08.696138+00:00,2026-10-12T22:13:08.765836+00:00,server_boundary_span
+3ca12fa37abc,timer,5,Semantic action review,model,3965.851,7074.442,3108.591,2026-10-12T22:13:08.765836+00:00,2026-10-12T22:13:11.874427+00:00,server_boundary_span
+3ca12fa37abc,timer,6,"Review settlement, authorization/write gate, schedule creation (combined)",local,7074.442,7156.171,81.729,2026-10-12T22:13:11.874427+00:00,2026-10-12T22:13:11.956156+00:00,server_boundary_span
+3ca12fa37abc,timer,7,Schedule committed → Schedule tool returns,local,7156.171,7168.143,11.972,2026-10-12T22:13:11.956156+00:00,2026-10-12T22:13:11.968128+00:00,server_boundary_span
+3ca12fa37abc,timer,8,Schedule tool returns → Actor / final answer starts,local,7168.143,7195.053,26.91,2026-10-12T22:13:11.968128+00:00,2026-10-12T22:13:11.995038+00:00,server_boundary_span
+3ca12fa37abc,timer,9,Actor / final answer,model,7195.053,8485.366,1290.313,2026-10-12T22:13:11.995038+00:00,2026-10-12T22:13:13.285351+00:00,server_boundary_span
+3ca12fa37abc,timer,10,Actor / final answer ends → Agent completes receipt,local,8485.366,8500.495,15.129,2026-10-12T22:13:13.285351+00:00,2026-10-12T22:13:13.300480+00:00,server_boundary_span
+3ca12fa37abc,timer,11,Future completion + monitor poll (combined),local,8500.495,8546.141,45.646,2026-10-12T22:13:13.300480+00:00,2026-10-12T22:13:13.346126+00:00,server_boundary_span
+3ca12fa37abc,timer,12,Result handoff + GPT Live generation + delivery (combined),voice_output,8546.141,9289.815,743.674,2026-10-12T22:13:13.346126+00:00,2026-10-12T22:13:14.089800+00:00,cross_clock_span

@@ -1,0 +1,16 @@
+[Unit]
+Description=Private Charm Hindsight tunnel to Oracle
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=simple
+User=ec2-user
+ExecStart=/usr/bin/ssh -N -T -L 172.30.40.1:8888:127.0.0.1:8888 -i /home/ec2-user/.ssh/charm-hindsight-tunnel -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/home/ec2-user/.ssh/known_hosts -o ConnectTimeout=10 -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3 ubuntu@129.151.136.84
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

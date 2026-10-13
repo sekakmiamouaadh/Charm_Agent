@@ -1,0 +1,2 @@
+# Outbound bridge runs separately at home; the cloud backend already pins this.
+websockets==17.1

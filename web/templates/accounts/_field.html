@@ -1,0 +1,7 @@
+<div class="auth-field">
+  <label for="{{ field.id_for_label }}" class="field-label">{{ field.label }}</label>
+  {{ field }}
+  {% comment %} `_helptext` and `_error` are the ids Django's own aria-describedby points at. {% endcomment %}
+  {% if field.help_text %}<p id="{{ field.auto_id }}_helptext" class="field-help">{{ field.help_text }}</p>{% endif %}
+  {% if field.errors %}<p id="{{ field.auto_id }}_error" class="field-error">{{ field.errors|join:" " }}</p>{% endif %}
+</div>

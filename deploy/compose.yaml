@@ -1,0 +1,50 @@
+name: charm-agent
+x-agent: &agent
+  build:
+    context: ..
+    dockerfile: deploy/Dockerfile
+  env_file: ../backend/.env
+  environment:
+    DJANGO_DB_SSLMODE: disable  # private Compose network; database has no published port
+    DATABASE_URL: postgresql://charm:${CHARM_DB_PASSWORD:?Set CHARM_DB_PASSWORD}@db:5432/charm_agent
+  volumes: ["agent-uploads:/app/backend/private_uploads"]
+  depends_on:
+    db:
+      condition: service_healthy
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: charm
+      POSTGRES_DB: charm_agent
+      POSTGRES_PASSWORD: ${CHARM_DB_PASSWORD:?Set CHARM_DB_PASSWORD}
+    volumes: ["agent-db:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U charm -d charm_agent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  api:
+    <<: *agent
+    ports: ["127.0.0.1:8000:8000"]
+  voice:
+    <<: *agent
+    command: ["python", "manage.py", "monitor_voice_sessions"]
+  automation:
+    <<: *agent
+    command: ["python", "manage.py", "run_automations", "--poll-interval", "0.1"]
+  memory:
+    <<: *agent
+    command: ["python", "manage.py", "run_account_memory"]
+  learning:
+    <<: *agent
+    command: ["python", "manage.py", "run_account_memory", "--learning-only"]
+  email:
+    <<: *agent
+    command: ["python", "manage.py", "process_email_queue"]
+volumes:
+  agent-db:
+  agent-uploads:

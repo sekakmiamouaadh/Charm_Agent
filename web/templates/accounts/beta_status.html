@@ -1,0 +1,5 @@
+{% extends "accounts/base_auth.html" %}{% load i18n %}
+{% block title %}{% translate "Your Charm account" %} — {{ site.company_name }}{% endblock %}
+{% block auth_card %}<h1 class="auth-title">{% translate "Your Charm account" %}</h1><p class="auth-lede">{{ enrollment.status }}</p>{% if notice %}<p role="status">{{ notice }}</p>{% endif %}
+{% if not enrollment.is_verified %}<p>{% translate "Confirm your email address to activate Home Agent." %}</p><form method="post" class="auth-form">{% csrf_token %}<button class="btn btn-primary" type="submit">{% translate "Resend confirmation email" %}</button></form>
+{% else %}<p>{% translate "Your email is confirmed. You can now use Home Agent." %}</p><a class="btn btn-primary" href="{% url 'charm:workspace' %}">{% translate "Open Home Agent" %}</a>{% endif %}{% endblock %}

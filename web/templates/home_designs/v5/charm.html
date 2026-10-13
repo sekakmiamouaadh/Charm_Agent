@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% load static i18n charm_tags %}
+{% block title %}Charm — {% if is_rtl %}خطط لمنزلك الذكي{% else %}Your home, thoughtfully connected{% endif %}{% endblock %}
+{% block body_class %}charm-workspace{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block mobile_contact %}{% endblock %}
+{% block structured_data %}{% endblock %}
+{% block extra_head %}
+<link rel="manifest" href="{% url 'charm:app_manifest' %}" crossorigin="use-credentials">
+<link rel="apple-touch-icon" sizes="180x180" href="{% static_v 'home_designs/v5/app/apple-touch-icon.png' %}">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Charm">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="{% static_v 'home_designs/'|add:design_version|add:'/charm.css' %}">
+<link rel="stylesheet" href="{% static_v 'home_designs/'|add:design_version|add:'/voice-preview.css' %}">
+<meta name="robots" content="noindex, nofollow">
+{% endblock %}
+{% block content %}
+<svg class="chat-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="chat-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="chat-house" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-8h6v8"/></symbol>
+  <symbol id="chat-plan" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8v6H8zM12 12v6M8 15h4"/></symbol>
+  <symbol id="chat-attach" viewBox="0 0 24 24"><path d="m8 13 7-7a3 3 0 0 1 4 4l-9 9a5 5 0 0 1-7-7l10-10M6 15l9-9"/></symbol>
+  <symbol id="chat-arrow" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+  <symbol id="chat-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="chat-sidebar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></symbol>
+  <symbol id="chat-bulb" viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M8 14a7 7 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2Z"/></symbol>
+  <symbol id="chat-sliders" viewBox="0 0 24 24"><path d="M4 7h7m5 0h4M4 17h3m5 0h8"/><circle cx="13.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></symbol>
+  <symbol id="chat-message" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 3V6a2 2 0 0 1 2-2Z"/></symbol>
+  <symbol id="chat-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></symbol>
+  <symbol id="chat-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></symbol>
+  <symbol id="chat-check" viewBox="0 0 24 24"><path d="m5 12 5 5L19 7"/><circle cx="12" cy="12" r="10"/></symbol>
+</defs></svg>
+<div class="chat-shell" data-chat-app>
+  <button class="chat-backdrop" data-close-sidebar tabindex="-1" aria-label="{% if is_rtl %}إغلاق القائمة{% else %}Close sidebar{% endif %}" hidden></button>
+  <aside class="chat-sidebar" id="chat-sidebar" aria-label="{% if is_rtl %}المشاريع{% else %}Projects{% endif %}">
+    <div class="chat-brand-row">
+      <a href="{% url 'charm:workspace' %}" class="chat-brand"><img src="{% static 'img/logo/charm-logo.svg' %}" alt="Charm Technology" width="778" height="496" class="chat-brand-logo"></a>
+      <button class="chat-icon-btn chat-close-sidebar" data-close-sidebar aria-label="{% if is_rtl %}إغلاق القائمة{% else %}Close sidebar{% endif %}"><svg><use href="#chat-close"/></svg></button>
+    </div>
+    <button type="button" class="chat-new" data-new-chat><svg><use href="#chat-plus"/></svg>{% if is_rtl %}مشروع جديد{% else %}New project{% endif %}</button>
+    <button type="button" class="chat-agent-entry" data-agent-open aria-pressed="false"><svg><use href="#chat-house"/></svg><span>{% if is_rtl %}وكيل المنزل{% else %}Home agent{% endif %}</span><small>{% if is_rtl %}معاينة صوتية{% else %}Voice preview{% endif %}</small></button>
+    <div class="chat-recents-heading">{% if is_rtl %}مشاريعك{% else %}Your projects{% endif %}</div>
+    <nav class="chat-history" data-chat-history aria-label="{% if is_rtl %}المحادثات السابقة{% else %}Previous conversations{% endif %}"></nav>
+    <p class="chat-history-empty" data-history-empty>{% if is_rtl %}ابدأ محادثة، وستظهر مشاريعك هنا.{% else %}Start a conversation.<br>Your projects will appear here.{% endif %}</p>
+    <div class="chat-sidebar-bottom">
+      <div class="chat-token-card" data-token-balance aria-live="polite">
+        <div class="chat-token-heading"><span>{% if is_rtl %}الرموز الشهرية{% else %}Monthly tokens{% endif %}</span></div>
+        <div class="chat-token-count" dir="ltr"><strong data-token-used>0</strong><span> / </span><span data-token-cap>0</span><small>{% if is_rtl %}مستخدمة{% else %}used{% endif %}</small></div>
+        <div class="chat-token-track" role="progressbar" aria-label="{% if is_rtl %}استخدام الرموز الشهرية{% else %}Monthly token usage{% endif %}" aria-valuemin="0" aria-valuenow="0" aria-valuemax="100"><span data-token-progress></span></div>
+        <details class="chat-token-details"><summary>{% if is_rtl %}تفاصيل الاستخدام{% else %}Usage details{% endif %}</summary><p data-token-reset></p></details>
+        <p class="chat-token-hold" data-token-hold hidden></p>
+      </div>
+      <a class="chat-back-home" href="https://charmtechnology.net/"><svg><use href="#chat-house"/></svg>{% if is_rtl %}العودة إلى الموقع{% else %}Back to website{% endif %}<span aria-hidden="true">↗</span></a>
+      {% if user.is_authenticated %}
+      <div class="chat-account"><span class="chat-avatar">{{ user.first_name|default:user.username|slice:':1'|upper }}</span><div><strong>{{ user.first_name|default:user.username }}</strong><small>{% if is_rtl %}مساحتك الخاصة{% else %}Your personal workspace{% endif %}</small></div></div>
+      {% else %}
+      <a class="chat-account" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}"><span class="chat-avatar">C</span><div><strong>{% if is_rtl %}تسجيل الدخول{% else %}Sign in{% endif %}</strong><small>{% if is_rtl %}احفظ مشاريعك في حسابك{% else %}Keep projects in your account{% endif %}</small></div><span aria-hidden="true">↗</span></a>
+      {% endif %}
+    </div>
+  </aside>
+  <section class="chat-main">
+    <header class="chat-topbar">
+      <button type="button" class="chat-icon-btn chat-menu" data-open-sidebar aria-controls="chat-sidebar" aria-expanded="false" aria-label="{% if is_rtl %}فتح المشاريع{% else %}Open projects{% endif %}"><svg><use href="#chat-sidebar"/></svg></button>
+      <div class="chat-page-title"><span data-chat-title>{% if is_rtl %}التخطيط{% else %}Planning{% endif %}</span><span class="chat-preview-tag">{% if is_rtl %}معاينة{% else %}Preview{% endif %}</span></div>
+      <div class="chat-top-actions">
+        <button type="button" class="chat-icon-btn theme-toggle" data-theme-toggle aria-label="{% translate 'Switch to light mode' %}" aria-pressed="false" data-label-light="{% translate 'Switch to light mode' %}" data-label-dark="{% translate 'Switch to dark mode' %}" data-theme-color-light="#f7f6f3" data-theme-color-dark="#171715">
+          <svg class="theme-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+          <svg class="theme-moon" viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5Z"/></svg>
+        </button>
+        {% for code, label in available_languages %}{% if code != current_language %}
+        <form action="{% url 'set_language' %}" method="post">{% csrf_token %}<input type="hidden" name="language" value="{{ code }}"><input type="hidden" name="next" value="{% language_url code %}"><button class="chat-language" lang="{{ code }}">{{ label }}</button></form>
+        {% endif %}{% endfor %}
+      </div>
+    </header>
+    <div class="chat-scroll" data-chat-scroll>
+      <div class="chat-welcome" data-chat-welcome>
+        <div class="chat-welcome-mark" aria-hidden="true"><span class="chat-brand-mark"></span></div>
+        <p class="chat-eyebrow">{% if is_rtl %}منزلك. بطريقتك.{% else %}YOUR HOME. YOUR WAY.{% endif %}</p>
+        <h1>{% if is_rtl %}منزل أذكى<br>يبدأ بمحادثة.{% else %}A smarter home<br>starts with a conversation.{% endif %}</h1>
+        <p class="chat-welcome-copy">{% if is_rtl %}شاركنا أفكارك، أو ابدأ بمخطط منزلك.<br>لنبنِ تجربة تناسب طريقة عيشك.{% else %}Share your ideas, or start with your floor plan.<br>Let’s make room for the way you want to live.{% endif %}</p>
+      </div>
+      <div class="chat-thread" data-chat-thread aria-label="{% if is_rtl %}المحادثة{% else %}Conversation{% endif %}" hidden></div>
+    </div>
+    <div class="chat-composer-area">
+      <div class="chat-suggestions" data-chat-suggestions>
+        <button type="button" data-choose-plan><svg><use href="#chat-plan"/></svg><span>{% if is_rtl %}إرفاق مخطط{% else %}Attach a plan{% endif %}</span><small>PDF</small></button>
+        <button type="button" data-prompt="{% if is_rtl %}أريد تخطيط منزل ذكي. ما المعلومات التي تحتاجها عن منزلي؟{% else %}I’d like to plan a smart home. What do you need to know about my property?{% endif %}"><svg><use href="#chat-bulb"/></svg><span>{% if is_rtl %}خطط لمنزلي{% else %}Plan my home{% endif %}</span></button>
+        <button type="button" data-prompt="{% if is_rtl %}ساعدني في مقارنة خيارات الإضاءة والتحكم المناسبة لمنزلي.{% else %}Help me compare lighting and control options for my home.{% endif %}"><svg><use href="#chat-sliders"/></svg><span>{% if is_rtl %}قارن الخيارات{% else %}Compare options{% endif %}</span></button>
+      </div>
+      <form class="chat-composer" data-chat-form>
+        {% csrf_token %}
+        <div class="chat-pending-files" data-pending-files hidden></div>
+        <label class="sr-only" for="chat-input">{% if is_rtl %}رسالتك إلى Charm{% else %}Your message to Charm{% endif %}</label>
+        <textarea id="chat-input" name="message" rows="2" maxlength="5000" placeholder="{% if is_rtl %}كيف تتخيّل منزلك؟{% else %}What do you have in mind for your home?{% endif %}" data-chat-input></textarea>
+        <div class="chat-composer-bottom">
+          <button type="button" class="chat-attach" data-choose-plan aria-label="{% if is_rtl %}إرفاق مخطط PDF{% else %}Attach a PDF floor plan{% endif %}"><svg><use href="#chat-plus"/></svg><span>{% if is_rtl %}إرفاق مخطط{% else %}Attach a plan{% endif %}</span></button>
+          <button type="button" class="chat-thinking-toggle" data-thinking-toggle aria-pressed="false" title="{% if is_rtl %}إظهار تفكير DeepSeek أثناء الرد{% else %}Show DeepSeek thinking while it responds{% endif %}"><span class="charm-spark" aria-hidden="true"></span>{% if is_rtl %}تفكير{% else %}Thinking{% endif %}</button>
+          <span class="chat-file-limit">PDF · 10 MB</span>
+          <button type="submit" class="chat-send" data-chat-send aria-label="{% if is_rtl %}إرسال الرسالة{% else %}Send message{% endif %}" disabled><svg><use href="#chat-arrow"/></svg></button>
+        </div>
+        <input type="file" accept=".pdf,application/pdf" multiple data-plan-input hidden>
+      </form>
+      <p class="chat-error" data-chat-error role="alert" hidden></p>
+      <p class="chat-preview-note" data-chat-status role="status">{% if charm_ai_configured %}{% if is_rtl %}الردود عبر DeepSeek · تحليل PDF وعروض الأسعار غير مفعّلة بعد.{% else %}Replies powered by DeepSeek · PDF analysis and quotations aren’t enabled yet.{% endif %}{% else %}{% if is_rtl %}معاينة التصميم · الاتصال بـ DeepSeek قيد الإعداد.{% else %}Design preview · DeepSeek connection pending.{% endif %}{% endif %}</p>
+      <noscript><p>{% if is_rtl %}فعّل JavaScript لاستخدام المحادثة، أو{% else %}Enable JavaScript to use chat, or{% endif %} <a href="https://charmtechnology.net/quote/">{% translate "Request a quote" %}</a>.</p></noscript>
+    </div>
+    <section class="voice-experience is-focused" data-agent-preview data-voice-preview data-state="idle" data-scene="evening" aria-labelledby="chat-agent-title" hidden>
+      <div class="voice-toolbar">
+        <div class="voice-brand"><span class="voice-brand-dot" aria-hidden="true"></span><span>Charm</span><small>{% if is_rtl %}معاينة{% else %}Preview{% endif %}</small></div>
+        <div class="voice-allowance" data-voice-allowance role="group" aria-labelledby="voice-allowance-label">
+          <span id="voice-allowance-label" class="voice-allowance-label" data-voice-allowance-label>{% if is_rtl %}وقت الصوت اليومي{% else %}Daily voice time{% endif %}</span>
+          <span class="voice-allowance-balance"><strong data-voice-allowance-value>{% if charm_config.voice.allowance.unlimited %}{% if is_rtl %}غير محدود{% else %}Unlimited{% endif %}{% else %}—{% endif %}</strong><span data-voice-allowance-detail>{% if charm_config.voice.allowance.unlimited %}{% if is_rtl %}صلاحيات المسؤول{% else %}Admin access{% endif %}{% else %}{% if is_rtl %}متبقٍ اليوم{% else %}Left today{% endif %}{% endif %}</span></span>
+        </div>
+        <div class="voice-toolbar-actions">
+          <button type="button" class="voice-options-toggle" data-voice-menu-toggle aria-controls="voice-options" aria-expanded="false" aria-label="{% if is_rtl %}خيارات المعاينة{% else %}Preview options{% endif %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h10M5 17h7"/></svg></button>
+        </div>
+        <div id="voice-options" class="voice-options" data-voice-menu hidden>
+          <div class="voice-options-heading"><span>{% if is_rtl %}الخيارات{% else %}Options{% endif %}</span><div class="voice-appearance">
+            <button type="button" class="chat-icon-btn theme-toggle" data-voice-theme data-theme-toggle aria-label="{% translate 'Switch to light mode' %}" aria-pressed="false" data-label-light="{% translate 'Switch to light mode' %}" data-label-dark="{% translate 'Switch to dark mode' %}" data-theme-color-light="#f7f6f3" data-theme-color-dark="#171715">
+              <svg class="theme-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+              <svg class="theme-moon" viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5Z"/></svg>
+            </button>
+            {% for code, label in available_languages %}{% if code != current_language %}
+            <form action="{% url 'set_language' %}" method="post">{% csrf_token %}<input type="hidden" name="language" value="{{ code }}"><input type="hidden" name="next" value="{% language_url code %}"><button class="chat-language" lang="{{ code }}">{{ label }}</button></form>
+            {% endif %}{% endfor %}
+          </div></div>
+          <button type="button" class="voice-option" data-voice-demo aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 10 6-10 6z"/></svg><span data-voice-demo-label>{% if is_rtl %}عرض الحركة{% else %}Play demo{% endif %}</span></button>
+          <div class="voice-options-states" role="group" aria-label="{% if is_rtl %}معاينة الحركة{% else %}Motion previews{% endif %}">
+            <button type="button" class="voice-option" data-voice-state="listening" aria-pressed="false"><svg><use href="#chat-mic"/></svg><span>{% if is_rtl %}حركة الاستماع{% else %}Listening animation{% endif %}</span></button>
+            <button type="button" class="voice-option" data-voice-state="speaking" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4m4-7v10m4-13v16m4-13v10m4-7v4"/></svg><span>{% if is_rtl %}حركة الرد{% else %}Answer animation{% endif %}</span></button>
+          </div>
+          <button type="button" class="voice-option" data-voice-focus aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 4v16M10 12h10"/></svg><span>{% if is_rtl %}عرض المشاهد{% else %}Show scenes{% endif %}</span></button>
+          <button type="button" class="voice-option voice-back" data-agent-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6M8 12h12"/></svg><span>{% if is_rtl %}العودة إلى التخطيط{% else %}Back to planning{% endif %}</span></button>
+          <p class="voice-privacy">{% if is_rtl %}يُرسل الصوت إلى OpenAI للمحادثة المباشرة. لا تحفظ Charm تسجيلاً. لا توجد أجهزة منزلية متصلة.{% else %}Live audio is sent to OpenAI. Charm does not save a recording. No home devices connected.{% endif %}</p>
+        </div>
+      </div>
+      <div class="voice-stage-scroll">
+        <div class="voice-layout">
+          <div class="voice-center">
+            <div class="voice-core" aria-hidden="true"><div class="voice-core-aura"></div><canvas data-voice-canvas></canvas><img class="voice-core-fallback" data-voice-emblem src="{% static 'img/logo/charm-mark.svg' %}" alt="" width="313" height="368"><div class="voice-touch" data-voice-touch></div></div>
+            <div class="voice-copy" role="status" aria-live="polite" aria-atomic="true"><h1 id="chat-agent-title" data-voice-title>{% if is_rtl %}جاهز{% else %}Ready{% endif %}</h1><p data-voice-detail>{% if is_rtl %}تحدّث مع Charm · الصوت عبر OpenAI{% else %}Speak with Charm · Voice powered by OpenAI{% endif %}</p></div>
+            <aside id="voice-conversation" class="voice-conversation" data-voice-conversation aria-labelledby="voice-conversation-title" hidden>
+              <div class="voice-conversation-heading">
+                <div><h2 id="voice-conversation-title">{% if is_rtl %}المحادثة{% else %}Conversation{% endif %}</h2><p>{% if is_rtl %}المكالمة الحالية{% else %}Current call{% endif %}</p></div>
+                <button type="button" class="voice-conversation-close" data-voice-conversation-close aria-label="{% if is_rtl %}إغلاق المحادثة{% else %}Close conversation{% endif %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+              </div>
+              <div class="voice-conversation-scroll" data-voice-conversation-scroll tabindex="0" aria-label="{% if is_rtl %}نص المحادثة الصوتية{% else %}Voice conversation transcript{% endif %}">
+                <div class="voice-conversation-empty" data-voice-conversation-empty><span class="voice-conversation-empty-mark" aria-hidden="true"><img src="{% static 'img/logo/charm-mark.svg' %}" alt="" width="20" height="24"></span><div><strong>{% if is_rtl %}كل كلمة، في مكانها.{% else %}A place for every word.{% endif %}</strong><p>{% if is_rtl %}ابدأ الحديث. ستظهر كلماتك وردود Charm هنا.{% else %}Start talking. Your words and Charm’s replies will appear here.{% endif %}</p></div></div>
+                <div class="voice-conversation-messages" data-voice-conversation-messages role="log" aria-live="off" aria-relevant="additions" aria-atomic="false"></div>
+              </div>
+              <p class="voice-conversation-privacy">{% if is_rtl %}لهذه الجلسة فقط. يُمسح النص عند بدء مكالمة جديدة أو مغادرة الصفحة.{% else %}This session only. Cleared when you start a new call or leave the page.{% endif %}</p>
+            </aside>
+          </div>
+          <aside class="voice-scenes" aria-labelledby="voice-scenes-title">
+            <p class="voice-panel-eyebrow">{% if is_rtl %}أجواء المنزل{% else %}ATMOSPHERE{% endif %}</p>
+            <h2 id="voice-scenes-title">{% if is_rtl %}اختر أجواءك.{% else %}Set the feeling.{% endif %}</h2>
+            <p class="voice-panel-description">{% if is_rtl %}ثلاثة مشاهد لتجربتها.{% else %}Three scenes to explore.{% endif %}</p>
+            <div class="voice-scene-options" role="group" aria-label="{% if is_rtl %}مشاهد تجريبية{% else %}Sample scenes{% endif %}">
+              <button type="button" class="voice-scene-option" data-voice-scene="evening" aria-pressed="true"><span class="voice-scene-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5Z"/></svg></span><span><strong>{% if is_rtl %}المساء{% else %}Evening{% endif %}</strong><small>{% if is_rtl %}هدوء واسترخاء{% else %}Slow down. Settle in.{% endif %}</small></span><i aria-hidden="true"></i></button>
+              <button type="button" class="voice-scene-option" data-voice-scene="focus" aria-pressed="false"><span class="voice-scene-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg></span><span><strong>{% if is_rtl %}التركيز{% else %}Focus{% endif %}</strong><small>{% if is_rtl %}مساحة لأفكارك{% else %}Space to think clearly.{% endif %}</small></span><i aria-hidden="true"></i></button>
+              <button type="button" class="voice-scene-option" data-voice-scene="away" aria-pressed="false"><span class="voice-scene-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM8 12l3 3 5-6"/></svg></span><span><strong>{% if is_rtl %}خارج المنزل{% else %}Away{% endif %}</strong><small>{% if is_rtl %}راحة بال عند الخروج{% else %}Head out. Switch off.{% endif %}</small></span><i aria-hidden="true"></i></button>
+            </div>
+          </aside>
+          <aside class="voice-home-panel" aria-labelledby="voice-home-title">
+            <div class="voice-home-heading"><h2 id="voice-home-title">{% if is_rtl %}معاينة المشهد{% else %}Scene preview{% endif %}</h2><span>{% if is_rtl %}محاكاة{% else %}SIMULATED{% endif %}</span></div>
+            <div class="voice-home-map" aria-hidden="true">
+              <svg viewBox="0 0 260 220"><defs><radialGradient id="voice-room-light"><stop stop-color="currentColor" stop-opacity=".24"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs>
+                <ellipse class="voice-map-light" cx="95" cy="102" rx="85" ry="78" fill="url(#voice-room-light)"/>
+                <path class="voice-map-walls" d="M30 30h200v160H30V30Zm130 0v80h70M30 140h75m32 0h23v50M160 110v30M105 136v8m32-8v8"/>
+                <path class="voice-map-furniture" d="M48 65h13v62H48zM62 116h60v11H62M67 69h52v34H67zM174 47h41v15h-41zM181 155h33v22h-33zM48 157h35v17H48zM184 79h29v14h-29z"/>
+                <path class="voice-map-flow" d="M30 32h130v78h68M32 140h71"/>
+                <circle class="voice-map-node" cx="92" cy="52" r="3"/><circle class="voice-map-node" cx="141" cy="118" r="3"/><circle class="voice-map-node" cx="197" cy="126" r="3"/>
+                <path class="voice-map-curtains" d="M66 24h59M66 20h59"/>
+                <path class="voice-map-entry" d="M111 190v-23a23 23 0 0 1 23 23"/>
+              </svg>
+              <span>{% if is_rtl %}منزل توضيحي{% else %}SAMPLE HOME{% endif %}</span>
+            </div>
+            <div class="voice-scene-summary" aria-live="polite" aria-atomic="true"><strong data-voice-scene-title>{% if is_rtl %}أجواء المساء{% else %}Evening atmosphere{% endif %}</strong><p data-voice-scene-description>{% if is_rtl %}إضاءة خافتة. أجواء هادئة.{% else %}Softer light. A quieter evening.{% endif %}</p><dl><div><dt>{% if is_rtl %}الإضاءة{% else %}Lighting{% endif %}</dt><dd data-voice-scene-light>25%</dd></div><div><dt>{% if is_rtl %}الستائر{% else %}Shades{% endif %}</dt><dd data-voice-scene-shades>{% if is_rtl %}مغلقة{% else %}Closed{% endif %}</dd></div></dl></div>
+          </aside>
+        </div>
+      </div>
+      <div class="voice-dock">
+        <span class="sr-only" data-voice-session>{% if is_rtl %}جاهز للمعاينة{% else %}Ready to preview{% endif %}</span>
+        <div class="voice-controls" role="group" aria-label="{% if is_rtl %}التحكم بالصوت{% else %}Voice controls{% endif %}">
+          <button type="button" class="voice-control voice-control--primary" data-voice-mic><svg><use href="#chat-mic"/></svg><span>{% if is_rtl %}ابدأ{% else %}Start{% endif %}</span></button>
+          <button type="button" class="voice-control" data-voice-mute aria-pressed="false" hidden><svg><use href="#chat-mic"/></svg><span>{% if is_rtl %}كتم{% else %}Mute{% endif %}</span></button>
+          <div class="voice-level-meter" data-voice-wave aria-hidden="true"></div>
+          <button type="button" class="voice-control voice-control--end" data-voice-stop hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-3a13 13 0 0 1 16 0v3l-4-1v-3M8 11v3z"/></svg><span>{% if is_rtl %}إنهاء{% else %}End{% endif %}</span></button>
+          <button type="button" class="voice-control voice-conversation-toggle" data-voice-conversation-toggle aria-controls="voice-conversation" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-3 3V11.5A7.5 7.5 0 0 1 9.5 4h3a7.5 7.5 0 0 1 7.5 7.5Z"/><path d="M7 10h8M7 14h5"/></svg><span>{% if is_rtl %}المحادثة{% else %}Conversation{% endif %}</span></button>
+        </div>
+        <audio data-voice-audio autoplay playsinline hidden></audio>
+        <button type="button" class="voice-enable-audio" data-voice-enable-audio hidden>{% if is_rtl %}تشغيل صوت Charm{% else %}Enable Charm’s audio{% endif %}</button>
+        <p class="voice-error" data-voice-error role="alert" hidden></p>
+      </div>
+    </section>
+    <div class="chat-drop-overlay" data-drop-overlay hidden><svg><use href="#chat-plan"/></svg><strong>{% if is_rtl %}أفلت مخطط منزلك هنا{% else %}Drop your floor plan here{% endif %}</strong><span>PDF · 10 MB</span></div>
+  </section>
+</div>
+<dialog class="chat-delete-dialog" data-delete-dialog aria-labelledby="chat-delete-title">
+  <form method="dialog">
+    <h2 id="chat-delete-title">{% if is_rtl %}حذف هذا المشروع؟{% else %}Delete this project?{% endif %}</h2>
+    <p>{% if is_rtl %}سيتم حذف المحادثة وجميع المخططات المرفقة بها نهائياً.{% else %}This permanently deletes the conversation and its attached plans.{% endif %}</p>
+    <div><button value="cancel">{% if is_rtl %}إلغاء{% else %}Cancel{% endif %}</button><button value="delete" class="chat-delete-confirm">{% if is_rtl %}حذف المشروع{% else %}Delete project{% endif %}</button></div>
+  </form>
+</dialog>
+{{ charm_config|json_script:"charm-config" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static_v 'home_designs/'|add:design_version|add:'/charm.js' %}" defer></script><script src="{% static_v 'home_designs/'|add:design_version|add:'/voice-live.js' %}" defer></script><script src="{% static_v 'home_designs/'|add:design_version|add:'/voice-transcript.js' %}" defer></script><script src="{% static_v 'home_designs/'|add:design_version|add:'/voice-particles.js' %}" defer></script><script src="{% static_v 'home_designs/'|add:design_version|add:'/voice-preview.js' %}" defer></script>{% endblock %}

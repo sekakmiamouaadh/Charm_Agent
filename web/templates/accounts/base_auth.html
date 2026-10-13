@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load i18n static %}
+
+{% comment %}
+  Shared frame for the log-in and sign-up pages: the form on a filled card, and
+  Charm — the reason accounts exist — on the surface beside it. `noindex`,
+  because a log-in form is not something anyone should land on from a search.
+{% endcomment %}
+
+{% block extra_head %}<meta name="robots" content="noindex, follow">{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+  <div class="shell auth-grid">
+    <div class="auth-card">
+      {% block auth_card %}{% endblock %}
+    </div>
+
+    <aside class="auth-aside" aria-label="{% translate 'About Charm' %}">
+      <div class="charm-brand">
+        <span class="charm-avatar" aria-hidden="true"><span class="charm-spark"></span></span>
+        <p class="charm-name">Charm <span class="charm-beta">{% translate "Beta" %}</span></p>
+      </div>
+      {% include "partials/charm_intro.html" %}
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/accounts.js' %}" defer></script>{% endblock %}

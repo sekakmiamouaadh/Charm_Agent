@@ -1,0 +1,30 @@
+name: Agent backend
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: charm
+          POSTGRES_PASSWORD: fixture-only
+          POSTGRES_DB: charm_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U charm -d charm_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      CHARM_TEST_DATABASE_URL: postgresql://charm:fixture-only@127.0.0.1:5432/charm_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements/backend.txt
+      - run: pip install -r requirements/backend.txt
+      - run: python backend/manage.py check --settings=config.settings.test
+      - run: python backend/manage.py makemigrations --check --dry-run --settings=config.settings.test
+      - run: python tools/test_backend.py
+      - run: python -m unittest discover -s tests/voice -p test_agent_metrics.py

@@ -1,0 +1,130 @@
+name: CharmAgent
+options:
+  bundleIdPrefix: net.charmtechnology
+  minimumXcodeGenVersion: 2.46.0
+settings:
+  base:
+    SWIFT_VERSION: 5.0
+    IPHONEOS_DEPLOYMENT_TARGET: 17.0
+    TARGETED_DEVICE_FAMILY: "1"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: 0.2.42
+    CURRENT_PROJECT_VERSION: 43
+packages:
+  LiveKit:
+    url: https://github.com/livekit/client-sdk-swift.git
+    exactVersion: 2.17.0
+  WebRTC:
+    path: Packages/WebRTC
+targets:
+  CharmAgent:
+    type: application
+    platform: iOS
+    sources:
+      - path: CharmAgent
+      - path: Shared/VoiceActivityShared.swift
+      - path: LegacyVoice/LegacyVoiceModel.swift
+    dependencies:
+      - target: CharmVoiceWidget
+        embed: true
+      - package: LiveKit
+        product: LiveKit
+      - package: WebRTC
+        product: WebRTC
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: net.charmtechnology.agent.native
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_EMIT_LOC_STRINGS: "YES"
+      configs:
+        Debug:
+          CHARM_DEBUG_API_ORIGIN: http://192.168.10.148:8000
+        Release:
+          CHARM_DEBUG_API_ORIGIN: ""
+    info:
+      path: CharmAgent/Info.plist
+      properties:
+        CFBundleDisplayName: Charm
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSMicrophoneUsageDescription: Charm uses your microphone for live voice conversations.
+        NSCameraUsageDescription: Charm scans the setup QR code on your Matter light.
+        NSBluetoothAlwaysUsageDescription: Charm uses Bluetooth while pairing a nearby Matter light.
+        NSLocalNetworkUsageDescription: Charm connects to its voice server and Home Assistant and paired Matter devices on your local network.
+        NSBonjourServices:
+          - _home-assistant._tcp
+          - _matter._tcp
+          - _matterc._udp
+          - _matterd._udp
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        CharmDebugAPIOrigin: "$(CHARM_DEBUG_API_ORIGIN)"
+        NSSupportsLiveActivities: true
+        UIBackgroundModes:
+          - audio
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        CFBundleURLTypes:
+          - CFBundleURLSchemes:
+              - charm
+        ITSAppUsesNonExemptEncryption: false
+  CharmVoiceWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: CharmVoiceWidget
+      - path: Shared/VoiceActivityShared.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: net.charmtechnology.agent.native.CharmVoiceWidget
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_EMIT_LOC_STRINGS: "YES"
+    info:
+      path: CharmVoiceWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Charm Voice
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        NSSupportsLiveActivities: true
+
+  CharmAgentUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: CharmAgentUITests
+    dependencies:
+      - target: CharmAgent
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: net.charmtechnology.agent.native.UITests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: CharmAgent
+
+  CharmAgentTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: CharmAgentTests
+    dependencies:
+      - target: CharmAgent
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: net.charmtechnology.agent.native.Tests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  CharmAgent:
+    build:
+      targets:
+        CharmAgent: all
+        CharmAgentTests: [test]
+        CharmAgentUITests: [test]
+    test:
+      targets:
+        - CharmAgentTests
+        - CharmAgentUITests
+      gatherCoverageData: true

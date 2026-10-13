@@ -1,0 +1,5 @@
+{
+  "source_commit": "c47692d31806080340a988fb6298f828774f9a8a",
+  "imported_files": 386,
+  "excluded": "Credentials, environment files, databases, uploads, virtualenvs, generated build output and Git internals."
+}

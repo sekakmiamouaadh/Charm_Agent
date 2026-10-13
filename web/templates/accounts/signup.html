@@ -1,0 +1,30 @@
+{% extends "accounts/base_auth.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Create an account" %} — {{ site.company_name }}{% endblock %}
+
+{% block auth_card %}
+<p class="eyebrow">{% translate "Join the Charm beta" %}</p>
+<h1 class="auth-title">{% translate "Create your account" %}</h1>
+<p class="auth-lede">{% translate "Create an account and confirm your email to use Charm Home Agent. Voice access is limited to 15 minutes per day." %}</p>
+
+<form method="post" class="auth-form" novalidate>
+  {% csrf_token %}
+  {% include "accounts/_form_errors.html" %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  <div class="hidden" aria-hidden="true">{{ form.company_website.label_tag }}{{ form.company_website }}</div>
+  <div class="auth-row">
+    {% include "accounts/_field.html" with field=form.first_name %}
+    {% include "accounts/_field.html" with field=form.last_name %}
+  </div>
+  {% include "accounts/_field.html" with field=form.email %}
+  {% include "accounts/_field.html" with field=form.password1 %}
+  {% include "accounts/_field.html" with field=form.password2 %}
+  <button type="submit" class="btn btn-primary auth-submit">{% translate "Create account" %}</button>
+<p class="mt-5 text-sm text-muted">{% translate "Read how we use your information in our" %} <a href="{% url 'core:privacy' %}">{% translate "privacy notice" %}</a>.</p></form>
+
+<p class="auth-switch">
+  {% translate "Already have an account?" %}
+  <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% translate "Log in" %}</a>
+</p>
+{% endblock %}

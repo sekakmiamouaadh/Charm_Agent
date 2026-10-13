@@ -1,0 +1,22 @@
+{
+  "images": [
+    {
+      "filename": "Control4Logo-light.png",
+      "idiom": "universal"
+    },
+    {
+      "filename": "Control4Logo-dark.png",
+      "idiom": "universal",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

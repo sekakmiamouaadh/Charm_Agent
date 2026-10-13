@@ -1,0 +1,26 @@
+{% load i18n %}
+{% comment %}
+  The summary at the top of an account form. Focused on load by accounts.js, like
+  the quote form's. `form_error` is set by the views when a submission was
+  refused before the form was checked at all — the rate limits — and the form
+  itself is then unbound, so it has no errors of its own to list.
+{% endcomment %}
+{% if form.errors or form_error %}
+  <div class="auth-alert" role="alert" tabindex="-1" data-form-errors>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V13M12 16.5h.01"/></svg>
+    <div>
+      {% if form_error %}
+        <p>{{ form_error }}</p>
+      {% elif form.non_field_errors %}
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+      {% else %}
+        <p>{% translate "Please check the details below." %}</p>
+        <ul>
+          {% for field in form %}{% for error in field.errors %}
+            <li><a href="#{{ field.auto_id }}">{{ field.label }}: {{ error }}</a></li>
+          {% endfor %}{% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}

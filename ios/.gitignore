@@ -1,0 +1,18 @@
+# Xcode and Swift Package Manager output
+.build/
+DerivedData/
+build/
+.swiftpm/
+*.xcuserstate
+xcuserdata/
+*.ipa
+*.app
+*.dSYM/
+.DS_Store
+._*
+
+# Local Home Assistant bridge and simulator fixture output
+__pycache__/
+*.pyc
+.venv/
+*.xcresult/

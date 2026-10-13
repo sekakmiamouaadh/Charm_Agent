@@ -1,0 +1,22 @@
+{
+  "images": [
+    {
+      "filename": "MatterLogo-light.png",
+      "idiom": "universal"
+    },
+    {
+      "filename": "MatterLogo-dark.png",
+      "idiom": "universal",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

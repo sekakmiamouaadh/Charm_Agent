@@ -1,0 +1,42 @@
+{% load i18n %}
+{% comment %}
+  What Charm is. Shared by the Charm panel (partials/charm_panel.html) and the
+  aside on the log-in and sign-up pages. Both can be in one page at once — the
+  panel is in every page's markup — so nothing in here carries an id.
+
+  The copy describes the agent being built, not one that is live: nothing here
+  can be typed into, and the exchange is labelled as an example.
+{% endcomment %}
+<p class="charm-kicker">{% translate "AI agent in private beta" %}</p>
+<h2 class="charm-title">{% translate "Meet Charm, the agent for your smart home." %}</h2>
+<p class="charm-lede">{% translate "Charm is the AI agent we are building for the homes we install and look after. It will know the systems in your property and help you plan, use and look after them." %}</p>
+
+<ul class="charm-capabilities">
+  <li>
+    <span class="charm-capability-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3.5 4.5h17v15h-17z"/><path d="M3.5 11h7v8.5M14 4.5V11h6.5"/></svg></span>
+    <div>
+      <h3>{% translate "Plan a project" %}</h3>
+      <p>{% translate "Describe your property and get a first recommendation for automation, networking and security." %}</p>
+    </div>
+  </li>
+  <li>
+    <span class="charm-capability-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l.9-4.4A8.5 8.5 0 1 1 20.5 12Z"/><path d="M9.8 9.6a2.3 2.3 0 0 1 4.4.8c0 1.6-2.2 2-2.2 3.4M12 16.6h.01"/></svg></span>
+    <div>
+      <h3>{% translate "Understand your system" %}</h3>
+      <p>{% translate "Ask how a scene, a camera or the Wi-Fi in your home works, and get an answer straight away." %}</p>
+    </div>
+  </li>
+  <li>
+    <span class="charm-capability-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="m6 6 3.5 3.5m5 5L18 18m0-12-3.5 3.5m-5 5L6 18"/></svg></span>
+    <div>
+      <h3>{% translate "Get support faster" %}</h3>
+      <p>{% translate "Troubleshoot common problems, then hand over to our engineers with the details already written up." %}</p>
+    </div>
+  </li>
+</ul>
+
+<figure class="charm-example">
+  <figcaption>{% translate "Example" %}</figcaption>
+  <p class="charm-bubble charm-bubble--you"><span class="sr-only">{% translate "You:" %} </span>{% translate "The Wi-Fi keeps dropping out by the pool. What can we do?" %}</p>
+  <p class="charm-bubble charm-bubble--charm"><span class="charm-bubble-name">Charm</span>{% translate "The pool deck sits at the edge of your nearest access point. An outdoor access point on the pergola would cover it — shall I add one to a quote request?" %}</p>
+</figure>
