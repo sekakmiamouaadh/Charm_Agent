@@ -1,0 +1,25 @@
+www.charmtechnology.net {
+    redir https://charmtechnology.net{uri} permanent
+}
+charmtechnology.net {
+    encode zstd gzip
+    @agent path /design-preview/charm /design-preview/charm/* /ar/design-preview/charm /ar/design-preview/charm/* /api/v1/agent /api/v1/agent/* /ar/api/v1/agent /ar/api/v1/agent/*
+    handle @agent {
+        reverse_proxy charm-agent-agent_backend-1:8000
+    }
+    handle /static/* {
+        # Agent assets first; preserve every website-only hashed asset.
+        reverse_proxy charm-agent-agent_backend-1:8000 {
+            @missing status 404
+            handle_response @missing {
+                reverse_proxy charm_backend:8000
+            }
+        }
+    }
+    handle_path /media/* {
+        reverse_proxy charm_media:80
+    }
+    handle {
+        reverse_proxy charm_backend:8000
+    }
+}

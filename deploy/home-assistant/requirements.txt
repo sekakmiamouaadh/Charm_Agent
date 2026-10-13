@@ -1,1 +1,1 @@
-../../bridges/home-assistant/requirements.txt
+-r ../../bridges/home-assistant/requirements.txt

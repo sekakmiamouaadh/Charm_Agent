@@ -14,3 +14,5 @@ The original website remains intact. Website-only header/marketing tests stay in
 Final focused verification after the development-port change: **45 backend tests passed** and **31 local voice/metrics tests passed**. `uv pip check` reports all 38 installed backend packages compatible.
 
 After extracting the small account-form script, the final **45 account/private-workspace tests passed** in 1.765 seconds; Chromium checks passed again against restarted final templates.
+
+Deployment preparation: **917 backend tests passed again in 29.504 seconds** after portable Windows bridge loaders, SMTP production settings and health metadata were added. The 32 production migration files match source operations after normalizing CRLF/LF. A fresh server-side backup was created; deployment results are recorded separately.

@@ -39,4 +39,6 @@ CHARM_TEST_DATABASE_URL=postgresql://user:password@127.0.0.1:5432/charm_agent_te
 
 The local `.venv` is already installed in this delivered workspace. Configure `backend/.env` and a local account before starting real calls.
 
+Windows: [PowerShell setup and development](docs/windows.md).
+
 Read [architecture](docs/architecture.md), [development](docs/development.md), [timing changes](docs/timing.md), and [deployment](docs/deployment.md). Previous production code remains in the website checkout until an explicit deployment cutover; this workspace is the new development source, not a claim that production has moved.

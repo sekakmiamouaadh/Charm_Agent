@@ -1,0 +1,71 @@
+name: charm-agent
+x-runtime: &runtime
+  image: ${CHARM_AGENT_IMAGE:?Set immutable agent image tag}
+  env_file: ${CHARM_SHARED_ENV_FILE:?Set existing private app.env path}
+  environment:
+    DJANGO_SETTINGS_MODULE: config.settings.prod
+  restart: unless-stopped
+  networks: [database, memory]
+  security_opt: ["no-new-privileges:true"]
+  volumes:
+    - ${CHARM_SHARED_PRIVATE_DIR:?Set existing private upload path}:/app/backend/private_uploads
+services:
+  agent_backend:
+    <<: *runtime
+    ports: ["127.0.0.1:8481:8000"]
+    networks: [database, memory, proxy]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1',8000),4).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+  voiceworker:
+    <<: *runtime
+    command: ["python", "manage.py", "monitor_voice_sessions", "--max-sessions", "16"]
+    stop_grace_period: 45s
+    healthcheck:
+      test: ["CMD", "python", "manage.py", "monitor_voice_sessions", "--healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+  automationworker:
+    <<: *runtime
+    command: ["python", "manage.py", "run_automations", "--poll-interval", "0.1"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from pathlib import Path; assert b'run_automations' in Path('/proc/1/cmdline').read_bytes()"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+  memoryworker:
+    <<: *runtime
+    command: ["python", "manage.py", "run_account_memory"]
+    stop_grace_period: 120s
+    healthcheck:
+      test: ["CMD", "python", "manage.py", "run_account_memory", "--healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+  learningworker:
+    <<: *runtime
+    command: ["python", "manage.py", "run_account_memory", "--learning-only"]
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "python", "manage.py", "run_account_memory", "--learning-only", "--healthcheck"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+networks:
+  database:
+    external: true
+    name: charm_private
+  proxy:
+    external: true
+    name: app_default
+  memory:
+    external: true
+    name: charm-hindsight_default

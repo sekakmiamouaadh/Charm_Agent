@@ -15,7 +15,7 @@ The phone sends audio to the selected voice provider. The backend owns account a
 
 Module names and Django app labels remain stable deliberately: changing import names and migration history during extraction risks installed clients and existing databases. `apps/accounts` owns sessions, enrollment and paired-controller credentials. `apps/core` retains rate limiting, email infrastructure and the historical shared migration schema, including some dormant website models. Public website views, content apps and frontend templates are not installed.
 
-The web client has its own `web/templates/base.html` and static tree. No path or symlink points back to the website. Home Assistant bridge aliases under `tools/` and `ios/home-assistant-bridge/` resolve inside this repository to the canonical `bridges/home-assistant/` implementation.
+The web client has its own `web/templates/base.html` and static tree. No source dependency points back to the website. Home Assistant bridge portable loader aliases under `tools/` and `ios/home-assistant-bridge/` resolve inside this repository to the canonical `bridges/home-assistant/` implementation.
 
 The existing `/design-preview/charm/` URLs are retained for installed iOS versions; `/api/v1/agent/` exposes the same API under a clearer standalone prefix. Authentication and account isolation apply to both. Do not change the iOS base URL during a refactor without testing refresh, pairing and active voice sessions.
 

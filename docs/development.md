@@ -13,4 +13,4 @@ Use a fresh local database. Do not connect this extracted workspace to productio
 
 Historical website integration tests are kept in the website repository. In this workspace, root navigation tests assert the standalone agent redirect. Account access, CSRF, private app metadata, actual asset loading, ownership, command receipts and migration contracts remain covered.
 
-Generated screenshots, benchmark runs and app builds belong in ignored `artifacts/`. Secrets, controller pairing files, certificates, databases and personal memories must never enter Git. The independent repository starts without a remote; choose a dedicated backend/agent repository before publishing. The existing native-only repository must not be overwritten with an unrelated backend history.
+Generated screenshots, benchmark runs and app builds belong in ignored `artifacts/`. Secrets, controller pairing files, certificates, databases and personal memories must never enter Git. Publish this independent repository to a dedicated private agent repository; use `docs/windows.md` on Windows. The existing native-only repository must not be overwritten with an unrelated backend history.
