@@ -29,5 +29,7 @@
     }
   ],
   "asset_failures": [],
-  "page_errors": []
+  "page_errors": [],
+  "account_error_focus": "passed",
+  "mobile_layout": "no horizontal overflow at 390px"
 }
