@@ -1,0 +1,62 @@
+# Download the resulting unsigned IPA and sign/install it using iLoader.
+# No Apple credentials or provisioning profiles are needed in Codemagic.
+workflows:
+  ios-unsigned-ipa:
+    name: Charm iPhone IPA for iLoader
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+      vars:
+        XCODE_PROJECT: ios/CharmAgent.xcodeproj
+        XCODE_SCHEME: CharmAgent
+    scripts:
+      - name: Show build tools and source revision
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          xcodebuild -version
+          git rev-parse HEAD
+      - name: Archive the iPhone app without signing
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          mkdir -p "$CM_BUILD_DIR/artifacts/codemagic"
+          xcodebuild archive \
+            -project "$CM_BUILD_DIR/$XCODE_PROJECT" \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$CM_BUILD_DIR/artifacts/codemagic/CharmAgent.xcarchive" \
+            -derivedDataPath "$CM_BUILD_DIR/artifacts/codemagic/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            2>&1 | tee "$CM_BUILD_DIR/artifacts/codemagic/xcodebuild.log"
+      - name: Package the unsigned IPA for iLoader
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          cd "$CM_BUILD_DIR/artifacts/codemagic"
+          APP_PATH="CharmAgent.xcarchive/Products/Applications/CharmAgent.app"
+          test -d "$APP_PATH"
+          VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP_PATH/Info.plist")
+          BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP_PATH/Info.plist")
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleSupportedPlatforms' "$APP_PATH/Info.plist" | grep -q iPhoneOS
+          mkdir -p package/Payload
+          ditto "$APP_PATH" package/Payload/CharmAgent.app
+          IPA_NAME="Charm-${VERSION}-${BUILD}-unsigned.ipa"
+          (cd package && /usr/bin/zip -qry "../$IPA_NAME" Payload)
+          /usr/bin/unzip -t "$IPA_NAME"
+          {
+            echo "App: Charm"
+            echo "Version: $VERSION ($BUILD)"
+            echo "Source: $(git -C "$CM_BUILD_DIR" rev-parse HEAD)"
+            echo "Signing: unsigned; sign and install with iLoader"
+            shasum -a 256 "$IPA_NAME"
+          } | tee build-info.txt
+    artifacts:
+      - artifacts/codemagic/*.ipa
+      - artifacts/codemagic/build-info.txt
+      - artifacts/codemagic/xcodebuild.log
