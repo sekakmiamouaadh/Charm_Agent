@@ -215,6 +215,27 @@ def command(request, connection, command_id):
                 row.finished_at = timezone.now()
                 row.save(update_fields=["status", "finished_at"])
                 return JsonResponse({"error": issue}, status=409)
+            from . import home_skills
+            skill_use = row.skill_use if hasattr(row, "skill_use") else None
+            if skill_use:
+                try:
+                    _, desired, definition = home_skills.validate_use(current.user_id, {
+                        "skill_id": str(skill_use.skill_id), "value": skill_use.value})
+                    guard = ha.owned_entity(current.user_id, definition["state_entity_id"])
+                    if skill_use.skill_version != skill_use.skill.version:
+                        raise ValueError("The skill changed before dispatch.")
+                    already = home_skills.state_value(guard, definition["state_key"]) == desired
+                except ValueError as exc:
+                    already = False
+                    issue = str(exc)
+                if already or issue:
+                    row.status, row.finished_at = "cancelled", now
+                    row.save(update_fields=["status", "finished_at"])
+                    if already:
+                        skill_use.status, skill_use.already_satisfied = "observed", True
+                        skill_use.observed_at, skill_use.observation = guard.observed_at, {"value": desired}
+                        skill_use.save(update_fields=["status", "already_satisfied", "observed_at", "observation"])
+                    return JsonResponse({"error": "Desired state already reported; no toggle sent." if already else issue}, status=409)
             row.started_at = now
         elif action in {"accepted", "failed", "uncertain"}:
             if row.status != "started" and not (action == "accepted" and row.status == "accepted"):
@@ -225,6 +246,9 @@ def command(request, connection, command_id):
         else:
             return JsonResponse({"error": "Invalid receipt."}, status=400)
         row.status = action
+        if action == "failed" and data.get("failure_code") == "preflight_unavailable":
+            row.observation = {"failure_code": "preflight_unavailable"}
+            row.observed_at = None
         # The HA event socket can beat the REST acceptance receipt. Such an
         # observation is retained while started, but is never confirmation until
         # HA's service response has also been acknowledged. Fence newer commands
@@ -240,11 +264,14 @@ def command(request, connection, command_id):
             row.status = "observed"
         if action == "accepted" and "observation" in data:
             try:
-                if row.status != "observed":
+                if row.status != "observed" or (isinstance(data["observation"], dict)
+                        and data["observation"].get("before_service") is True):
                     ha.record_observation(row, data["observation"], now)
             except ha.InvalidReport as exc:
                 return JsonResponse({"error": str(exc)}, status=400)
         row.save(update_fields=["status", "finished_at", "started_at", "accepted_at", "observed_at", "observation"])
+    from .home_skills import reconcile
+    reconcile(current.user_id)
     if row.status != previous_status:
         diagnostics.emit(current.user_id, "home_assistant", "failed" if row.status == "uncertain" else row.status,
             code=row.status if row.status in {"observed", "accepted", "uncertain"} else "",

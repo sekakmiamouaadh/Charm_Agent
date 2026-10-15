@@ -334,6 +334,49 @@ final class HomeAssistantTests: XCTestCase {
         HAClientURLProtocol.handler = nil
     }
 
+    func testAlreadyOffTVNeverReceivesTheIntegrationsPowerToggle() async throws {
+        let requests = HARequestRecorder()
+        HAClientURLProtocol.handler = { request in
+            requests.add(request)
+            return (200, ["entity_id": "media_player.tv", "state": "off", "attributes": [:]])
+        }
+        defer { HAClientURLProtocol.handler = nil }
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [HAClientURLProtocol.self]
+        let client = try HomeAssistantClient(url: "http://homeassistant.test", token: "fixture", configuration: config)
+        defer { client.cancel() }
+        let result = try await client.call(entityID: "media_player.tv", domain: "media_player", service: "turn_off", data: [:])
+        XCTAssertTrue(result.accepted)
+        XCTAssertFalse(result.serviceCalled)
+        XCTAssertEqual(result.observation?.state, "off")
+        XCTAssertEqual(requests.values.map { $0.httpMethod ?? "GET" }, ["GET"])
+    }
+
+    func testUnavailableTVStateCannotCauseABlindPowerOff() async throws {
+        let requests = HARequestRecorder()
+        HAClientURLProtocol.handler = { request in
+            requests.add(request)
+            throw URLError(.timedOut)
+        }
+        defer { HAClientURLProtocol.handler = nil }
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [HAClientURLProtocol.self]
+        let client = try HomeAssistantClient(url: "http://homeassistant.test", token: "fixture", configuration: config)
+        defer { client.cancel() }
+        let result = try await client.call(entityID: "media_player.tv", domain: "media_player", service: "turn_off", data: [:])
+        XCTAssertFalse(result.accepted)
+        XCTAssertFalse(result.serviceCalled)
+        XCTAssertEqual(result.failureCode, "preflight_unavailable")
+        XCTAssertEqual(requests.values.map { $0.httpMethod ?? "GET" }, ["GET"])
+    }
+
+    func testAlreadyMutedTVDoesNotReceiveAnotherMuteToggle() {
+        let state = HomeAssistantStateChange(entityID: "media_player.tv", state: "on",
+                                             attributes: ["is_volume_muted": true], receivedAt: Date())
+        XCTAssertTrue(HomeAssistantClient.preflightSatisfied(service: "volume_mute", data: ["is_volume_muted": true], state: state))
+        XCTAssertFalse(HomeAssistantClient.preflightSatisfied(service: "volume_mute", data: ["is_volume_muted": false], state: state))
+    }
+
     func testSourceAndModeFeedbackAreKeptWhilePrivateAttributesAreDropped() {
         let state = HomeAssistantClient.stateChange(["entity_id": "media_player.tv", "state": "on",
             "attributes": ["source": "HDMI 2", "fan_mode": "auto", "preset_mode": "eco", "option": "test", "access_token": "private"]])

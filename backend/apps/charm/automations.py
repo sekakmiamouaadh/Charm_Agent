@@ -17,7 +17,9 @@ from .models import (Automation, AutomationEvent, AutomationExecution, DeviceCom
 
 
 ACTION_SCHEMA = {"type": "array", "maxItems": 5, "items": {"type": "object", "properties": {
-    "tool": {"type": "string", "enum": ["notify_user", "control_home_device", "control_home_assistant_entity"]},
+    "tool": {"type": "string", "enum": ["notify_user", "control_home_device", "control_home_assistant_entity", "use_home_skill"]},
+    "skill_id": {"type": "string", "description": "Owned learned home skill UUID"},
+    "desired_value": {"type": "string", "description": "Desired value advertised by this skill"},
     "message": {"type": "string", "description": "For notify_user"},
     "device_id": {"type": "string", "description": "Exact account device ID or unique name"},
     "action": {"type": "string", "enum": ["power", "brightness"]},
@@ -29,6 +31,10 @@ ACTION_SCHEMA = {"type": "array", "maxItems": 5, "items": {"type": "object", "pr
 
 MAX_LIST_RESULT = 3200
 logger = logging.getLogger(__name__)
+
+
+class HomeSkillBusy(Exception):
+    """A valid procedure is waiting for another action; never disable its watch."""
 
 
 class HomeBridgeUnavailable(Exception):
@@ -187,6 +193,13 @@ def _validated_actions(user_id, proposed, *, require_fresh=False):
                 return None, "This endpoint does not support brightness control."
             actions.append({"tool": "control_home_device", "device_id": str(device.pk),
                             "device_name": device.name, "action": action, "value": value})
+        elif item.get("tool") == "use_home_skill":
+            from .home_skills import validate_use
+            try:
+                skill, value, _ = validate_use(user_id, {"skill_id": item.get("skill_id"), "value": item.get("desired_value")}, require_fresh=require_fresh)
+            except (ValueError, TypeError, KeyError) as exc:
+                return None, str(exc)
+            actions.append({"tool": "use_home_skill", "skill_id": str(skill.pk), "skill_name": skill.name, "desired_value": value})
         elif item.get("tool") == "control_home_assistant_entity":
             from .home_assistant import owned_entity, validate_control
             control, error = validate_control(user_id, item, require_fresh=require_fresh)
@@ -684,9 +697,10 @@ def inspectable_rules(user_id, now=None):
                timed_plan_finish__trigger=Automation.Trigger.AFTER_COMMAND))
     live_ha_commands = HomeAssistantCommand.objects.filter(
         entity__connection__user_id=user_id,
-        automation_event__automation_id=OuterRef("pk"),
         status__in=["queued", "sent", "started", "accepted"], expires_at__gt=now,
     )
+    live_ha_commands = live_ha_commands.filter(Q(automation_event__automation_id=OuterRef("pk")) |
+        Q(skill_use__automation_events__automation_id=OuterRef("pk")))
     return Automation.objects.filter(user_id=user_id).annotate(
         has_live_commands=Exists(live_commands) | Exists(live_ha_commands),
     ).filter(Q(enabled=True) | Q(has_live_commands=True))
@@ -719,6 +733,8 @@ def list_active(user_id, offset=0, entity_id=None):
 
 
 def _event_command_status(event, user_id):
+    if event.home_skill_use_id and event.home_skill_use.user_id == user_id:
+        return event.home_skill_use.status
     if event.command_id and event.command.device.user_id == user_id:
         return event.command.status
     if (event.home_assistant_command_id
@@ -731,7 +747,7 @@ def list_history(user_id, offset=0):
     if _offset(offset) is None:
         return '{"error":"Invalid history page offset."}'
     events = AutomationEvent.objects.filter(automation__user_id=user_id).select_related(
-        "automation", "command__device", "home_assistant_command__entity__connection"
+        "automation", "command__device", "home_assistant_command__entity__connection", "home_skill_use"
     ).order_by("-created_at", "-pk")
     total = events.count()
     rows = list(events[offset:offset + 6])
@@ -759,7 +775,7 @@ def get_alert_delivery(user_id, identifier):
         return '{"error":"Invalid alert ID."}'
     event = AutomationEvent.objects.filter(
         pk=event_id, automation__user_id=user_id,
-    ).select_related("automation", "command__device", "home_assistant_command__entity__connection").first()
+    ).select_related("automation", "command__device", "home_assistant_command__entity__connection", "home_skill_use").first()
     if event is None:
         return '{"error":"Alert not found for this account."}'
     return json.dumps({
@@ -809,7 +825,8 @@ def cancel(user_id, identifier):
                     command.finished_at = now
                     command.save(update_fields=["status", "finished_at"])
             ha_commands = list(HomeAssistantCommand.objects.select_for_update(of=("self",)).filter(
-                automation_event__automation=rule, entity__connection__user_id=user_id,
+                Q(automation_event__automation=rule) | Q(skill_use__automation_events__automation=rule),
+                entity__connection__user_id=user_id,
                 status__in=["queued", "sent", "started", "accepted"],
             ).order_by("pk"))
             if not rule.enabled and not commands and not ha_commands:
@@ -823,6 +840,8 @@ def cancel(user_id, identifier):
             rule.enabled = False
             rule.phase = Automation.Phase.CANCELLED
             rule.save(update_fields=["enabled", "phase"])
+    from .home_skills import reconcile
+    reconcile(user_id)
     if in_flight:
         return json.dumps({"status": "cancelled", "id": str(rule.pk),
                            "in_flight_count": in_flight,
@@ -921,7 +940,20 @@ def _execute_home_assistant_control(rule, action, now):
         home_assistant_command=command, pending=True, outcome="command_pending")
 
 
-ACTION_EXECUTORS = {"notify_user": _execute_notification,
+def _execute_home_skill(rule, action, now):
+    from .home_skills import queue_use
+    try:
+        use = queue_use(rule.user_id, {"skill_id": action["skill_id"], "value": action["desired_value"]})
+    except ValueError:
+        from .home_skills import validate_use
+        validate_use(rule.user_id, {"skill_id": action["skill_id"], "value": action["desired_value"]}, require_fresh=False)
+        raise HomeSkillBusy from None
+    AutomationEvent.objects.create(automation=rule, home_skill_use=use,
+        title=(f"Home Assistant already reports {use.value}; no command needed" if use.already_satisfied else rule.title)[:160],
+        pending=use.status == "pending", outcome="command_succeeded" if use.status == "observed" else "command_pending")
+
+
+ACTION_EXECUTORS = {"use_home_skill": _execute_home_skill, "notify_user": _execute_notification,
                     "control_home_device": _execute_matter_control,
                     "control_home_assistant_entity": _execute_home_assistant_control}
 
@@ -984,7 +1016,7 @@ def _execute_actions(rule, now):
     except DatabaseError:
         # No committed dispatch exists for this plan; retry after DB recovery.
         raise
-    except HomeBridgeUnavailable:
+    except (HomeBridgeUnavailable, HomeSkillBusy) as exc:
         # Roll back the entire mixed plan, record this missed attempt, and let
         # a recurring watch handle the next genuine transition when online.
         # A one-shot schedule remains one-shot even if its bridge is offline.
@@ -993,7 +1025,8 @@ def _execute_actions(rule, now):
         if not recurring:
             rule.enabled = False
             rule.save(update_fields=["enabled"])
-        message = (f"The home bridge is offline; skipped {rule.title}. "
+        reason = "The home bridge is offline" if isinstance(exc, HomeBridgeUnavailable) else "A home action is pending or its state is not fresh"
+        message = (f"{reason}; skipped {rule.title}. "
                    + ("Watch remains active for new changes." if recurring else "No actions were dispatched."))
         AutomationEvent.objects.create(automation=rule, title=message[:160], outcome="plan_failed")
         diagnostics.emit(rule.user_id, "automation", "failed", code="offline", object_type="automation",
@@ -1037,6 +1070,11 @@ def fire_due(now=None, limit=100):
     now = now or timezone.now()
     from . import timed_actions, diagnostics
     diagnostics.maintenance_tick()
+    from .home_skills import reconcile
+    from .models import HomeSkillUse
+    owners = HomeSkillUse.objects.filter(status="pending").values_list("user_id", flat=True).distinct()[:limit]
+    for user_id in owners:
+        reconcile(user_id, limit=limit, skip_locked=True)
     timed_actions.progress(now=now, limit=limit)
     fired = 0
     candidates = Automation.objects.filter(
@@ -1107,9 +1145,10 @@ def settle_pending_events(now=None, limit=100):
         pending = list(AutomationEvent.objects.select_for_update(
             skip_locked=True, of=("self",)
         ).select_related("automation", "command__device",
-                         "home_assistant_command__entity__connection").filter(
+                         "home_assistant_command__entity__connection", "home_skill_use").filter(
             pending=True,
         ).filter(
+            Q(home_skill_use__isnull=False) |
             Q(command__isnull=True, home_assistant_command__isnull=True) |
             Q(command__status__in=[DeviceCommand.Status.SUCCEEDED, DeviceCommand.Status.FAILED,
                                    DeviceCommand.Status.EXPIRED, DeviceCommand.Status.CANCELLED]) |
@@ -1118,6 +1157,19 @@ def settle_pending_events(now=None, limit=100):
             Q(home_assistant_command__expires_at__lte=now)
         ).order_by("created_at")[:limit])
         for event in pending:
+            if event.home_skill_use_id:
+                use = event.home_skill_use
+                if use.user_id != event.automation.user_id:
+                    event.title, event.outcome = "Learned action unavailable", "plan_failed"
+                elif use.status == "pending":
+                    continue
+                elif use.status == "observed":
+                    event.title, event.outcome = f"Home Assistant reports {use.value}"[:160], "command_succeeded"
+                else:
+                    event.title, event.outcome = "Home Assistant did not confirm the learned action", "command_unverified"
+                event.pending = False
+                event.save(update_fields=["title", "outcome", "pending"])
+                continue
             if event.home_assistant_command_id:
                 _settle_home_assistant_event(event, now)
                 continue

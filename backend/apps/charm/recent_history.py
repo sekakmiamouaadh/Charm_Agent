@@ -245,7 +245,7 @@ def recent_actions(user_id):
         "device"
     ).order_by("-created_at")[:8]
     events = AutomationEvent.objects.filter(automation__user_id=user_id).select_related(
-        "automation", "command__device", "home_assistant_command__entity__connection"
+        "automation", "command__device", "home_assistant_command__entity__connection", "home_skill_use"
     ).order_by("-created_at")[:8]
     items = [{
         "type": "device_command", "at": command.created_at.isoformat(),
@@ -256,7 +256,7 @@ def recent_actions(user_id):
     items.extend({
         "type": "automation_event", "at": event.created_at.isoformat(),
         "title": event.title, "outcome": event.outcome,
-        "command_status": (event.command.status if event.command_id and event.command.device.user_id == user_id
+        "command_status": (event.home_skill_use.status if event.home_skill_use_id and event.home_skill_use.user_id == user_id else event.command.status if event.command_id and event.command.device.user_id == user_id
                            else event.home_assistant_command.status if event.home_assistant_command_id
                            and event.home_assistant_command.entity.connection.user_id == user_id else None),
         "delivery": ("acknowledged" if event.read_at else

@@ -188,6 +188,7 @@ DEEPSEEK_MODEL = env("DEEPSEEK_MODEL", "deepseek-flash")
 HINDSIGHT_URL = env("HINDSIGHT_URL", "")
 HINDSIGHT_API_KEY = env("HINDSIGHT_API_KEY", "")
 CHARM_LOCAL_VOICE_ENABLED = env("CHARM_LOCAL_VOICE_ENABLED", "false").lower() == "true"
+CHARM_AGENT_AUTONOMOUS_TOOLS = env_bool("CHARM_AGENT_AUTONOMOUS_TOOLS", False)
 CHARM_LIVE_DELEGATION_MODE = env("CHARM_LIVE_DELEGATION_MODE", "client")
 LIVEKIT_URL = env("LIVEKIT_URL", "")
 # The worker may use loopback while phones on the local network need a LAN URL.

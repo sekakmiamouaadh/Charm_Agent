@@ -4,6 +4,7 @@ x-runtime: &runtime
   env_file: ${CHARM_SHARED_ENV_FILE:?Set existing private app.env path}
   environment:
     DJANGO_SETTINGS_MODULE: config.settings.prod
+    CHARM_AGENT_AUTONOMOUS_TOOLS: "true"
   restart: unless-stopped
   networks: [database, memory]
   security_opt: ["no-new-privileges:true"]

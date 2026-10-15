@@ -181,6 +181,24 @@ class Bridge:
         with self.revision_lock:
             self.command_revision += 1
         self.cloud(endpoint, {"status": "started"})
+        if domain == "media_player" and service in {"turn_on", "turn_off", "volume_mute"}:
+            try:
+                state = request_json(self.config["home_assistant_url"] + "/api/states/" + entity,
+                                     self.config["home_assistant_token"], timeout=2)
+                if state.get("entity_id") != entity:
+                    state = None
+            except Exception:
+                state = None
+            if state is not None and self.preflight_satisfied(service, data, state):
+                observation = self.observation(state)
+                observation["before_service"] = True
+                self.report_receipt(endpoint, {"status": "accepted", "observation": observation})
+                return "accepted"
+            if service != "turn_on" and (state is None or state.get("state") in {"unknown", "unavailable"}
+                    or service == "volume_mute" and (state.get("state") == "off"
+                        or type(state.get("attributes", {}).get("is_volume_muted")) is not bool)):
+                self.report_receipt(endpoint, {"status": "failed", "failure_code": "preflight_unavailable"})
+                return "failed"
         # Never retry the start grant or service. Sent IDs can be redelivered,
         # but their atomic start grant succeeds only once, even after restart.
         try:
@@ -209,6 +227,19 @@ class Bridge:
                 return status
         self.report_receipt(endpoint, receipt)
         return status
+
+    @staticmethod
+    def preflight_satisfied(service, data, state):
+        if not data and service == "turn_off":
+            return state.get("state") == "off"
+        if not data and service == "turn_on":
+            return state.get("state") in {"on", "idle", "playing", "paused", "buffering"}
+        if service == "volume_mute" and set(data) == {"is_volume_muted"}:
+            current = state.get("attributes", {}).get("is_volume_muted")
+            return (state.get("state") not in {"off", "unknown", "unavailable"}
+                    and type(current) is bool and type(data["is_volume_muted"]) is bool
+                    and current == data["is_volume_muted"])
+        return False
 
     def execute_pending(self, commands):
         for command in commands:

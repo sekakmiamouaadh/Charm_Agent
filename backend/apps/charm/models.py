@@ -461,6 +461,8 @@ class AutomationEvent(models.Model):
                                    on_delete=models.SET_NULL, related_name="automation_event")
     home_assistant_command = models.OneToOneField(HomeAssistantCommand, null=True, blank=True,
                                                   on_delete=models.SET_NULL, related_name="automation_event")
+    home_skill_use = models.ForeignKey("HomeSkillUse", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="automation_events")
     pending = models.BooleanField(default=False)
     outcome = models.CharField(max_length=24, choices=Outcome.choices, default=Outcome.NOTIFICATION)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -617,3 +619,44 @@ class DiagnosticEvent(models.Model):
     class Meta:
         indexes = [models.Index(fields=["user", "created_at"], name="charm_debug_owner_recent"),
                    models.Index(fields=["created_at"], name="charm_debug_expiry")]
+
+
+class HomeSkill(models.Model):
+    """Reusable account-owned procedures, not executable source code or permission."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    key = models.CharField(max_length=160)
+    name = models.CharField(max_length=160)
+    description = models.CharField(max_length=1500)
+    definition = models.JSONField(default=dict)
+    enabled = models.BooleanField(default=True)
+    version = models.PositiveIntegerField(default=1)
+    successes = models.PositiveIntegerField(default=0)
+    failures = models.PositiveIntegerField(default=0)
+    last_used_at = models.DateTimeField(null=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "key"], name="charm_skill_owner_key")]
+
+
+class HomeSkillUse(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    skill = models.ForeignKey(HomeSkill, on_delete=models.CASCADE, related_name="uses")
+    skill_version = models.PositiveIntegerField()
+    execution_key = models.CharField(max_length=256)
+    state_entity = models.ForeignKey(HomeAssistantEntity, on_delete=models.CASCADE)
+    state_key = models.CharField(max_length=80, default="state")
+    value = models.CharField(max_length=255)
+    command = models.OneToOneField(HomeAssistantCommand, null=True, on_delete=models.SET_NULL, related_name="skill_use")
+    status = models.CharField(max_length=16, default="pending")
+    already_satisfied = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    observed_at = models.DateTimeField(null=True)
+    observation = models.JSONField(default=dict)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "execution_key"], name="charm_skill_use_key")]
+        indexes = [models.Index(fields=["status", "state_entity"], name="charm_skill_pending_state")]

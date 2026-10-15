@@ -32,7 +32,7 @@ extension HomeAssistantServing {
     func call(entityID: String, domain: String, service: String, data: [String: Any],
               onAccepted: @MainActor () async -> Void) async throws -> HomeAssistantCallResult {
         let outcome = try await call(entityID: entityID, domain: domain, service: service, data: data)
-        if outcome.accepted { await onAccepted() }
+        if outcome.accepted && outcome.serviceCalled { await onAccepted() }
         return outcome
     }
 }
@@ -68,6 +68,15 @@ struct HomeAssistantStateUpdate {
 struct HomeAssistantCallResult {
     let accepted: Bool
     let observation: HomeAssistantStateChange?
+    let serviceCalled: Bool
+    let failureCode: String?
+
+    init(accepted: Bool, observation: HomeAssistantStateChange?, serviceCalled: Bool = true, failureCode: String? = nil) {
+        self.accepted = accepted
+        self.observation = observation
+        self.serviceCalled = serviceCalled
+        self.failureCode = failureCode
+    }
 }
 
 struct HomeAssistantKeychain: HomeAssistantCredentialStoring {
@@ -423,6 +432,21 @@ final class HomeAssistantClient: HomeAssistantServing {
               Set(data.keys).isDisjoint(with: ["entity_id", "device_id", "area_id", "floor_id", "label_id", "target"]) else {
             throw CharmError.message("Invalid Home Assistant command target.")
         }
+        if domain == "media_player", ["turn_on", "turn_off", "volume_mute"].contains(service) {
+            let state = try? await readState(entityID: entityID)
+            if let state, Self.preflightSatisfied(service: service, data: data, state: state) {
+                return HomeAssistantCallResult(accepted: true, observation: state, serviceCalled: false)
+            }
+            // Some TV integrations send a toggle underneath turn_off/mute.
+            // Never issue those commands blindly when the required state read failed.
+            let unavailable = ["unknown", "unavailable"].contains(state?.state ?? "unknown")
+            let missingMuteState = service == "volume_mute" &&
+                (state?.state == "off" || (state?.attributes["is_volume_muted"] as? Bool) == nil)
+            if service != "turn_on", unavailable || missingMuteState {
+                return HomeAssistantCallResult(accepted: false, observation: nil,
+                                               serviceCalled: false, failureCode: "preflight_unavailable")
+            }
+        }
         var request = URLRequest(url: baseURL.appendingPathComponent("api/services/\(domain)/\(service)"))
         request.httpMethod = "POST"
         request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
@@ -442,6 +466,16 @@ final class HomeAssistantClient: HomeAssistantServing {
         var observation: HomeAssistantStateChange?
         if !Task.isCancelled { observation = try? await readState(entityID: entityID) }
         return HomeAssistantCallResult(accepted: true, observation: observation)
+    }
+
+    static func preflightSatisfied(service: String, data: [String: Any], state: HomeAssistantStateChange) -> Bool {
+        if data.isEmpty && service == "turn_off" { return state.state == "off" }
+        if data.isEmpty && service == "turn_on" { return ["on", "idle", "playing", "paused", "buffering"].contains(state.state) }
+        if service == "volume_mute", Set(data.keys) == Set(["is_volume_muted"]),
+           !["unknown", "unavailable", "off"].contains(state.state),
+           let requested = data["is_volume_muted"] as? Bool,
+           let current = state.attributes["is_volume_muted"] as? Bool { return requested == current }
+        return false
     }
 
     func readState(entityID: String) async throws -> HomeAssistantStateChange? {

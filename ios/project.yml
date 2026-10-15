@@ -9,8 +9,8 @@ settings:
     TARGETED_DEVICE_FAMILY: "1"
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Automatic
-    MARKETING_VERSION: 0.2.43
-    CURRENT_PROJECT_VERSION: 44
+    MARKETING_VERSION: 0.2.44
+    CURRENT_PROJECT_VERSION: 45
 packages:
   LiveKit:
     url: https://github.com/livekit/client-sdk-swift.git

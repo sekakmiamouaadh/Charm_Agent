@@ -487,9 +487,10 @@ final class HomeAssistantController: NSObject, ObservableObject, NetServiceBrows
                     })
                 guard generation == expected, !Task.isCancelled else { return }
                 receipt = ["status": outcome.accepted ? "accepted" : "failed"]
+                if let code = outcome.failureCode { receipt["failure_code"] = code }
                 if let observation = outcome.observation, observation.entityID == entity {
                     var payload = observation.payload
-                    payload["after_service"] = true
+                    payload[outcome.serviceCalled ? "after_service" : "before_service"] = true
                     receipt["observation"] = payload
                     latestStates[entity] = observation
                     applyState(observation)
@@ -562,7 +563,11 @@ final class HomeAssistantController: NSObject, ObservableObject, NetServiceBrows
                 let result = try await api.homeAssistant(endpoint, payload: payload)
                 guard generation == expected, !Task.isCancelled else { return nil }
                 if let latestCommandID, !endpoint.contains(latestCommandID.uuidString.lowercased()) { return result }
-                if result["reported_state_verified"] as? Bool == true {
+                if result["failure_code"] as? String == "preflight_unavailable" {
+                    commandFeedback = "Home Assistant's state could not be checked. No command was sent."
+                } else if result["already_in_requested_state"] as? Bool == true {
+                    commandFeedback = "Home Assistant already reports the requested state. No command was needed."
+                } else if result["reported_state_verified"] as? Bool == true {
                     commandFeedback = "Home Assistant confirmed the requested state."
                 } else if result["acknowledged"] as? Bool == true,
                           result["state_confirmation_supported"] as? Bool == false {

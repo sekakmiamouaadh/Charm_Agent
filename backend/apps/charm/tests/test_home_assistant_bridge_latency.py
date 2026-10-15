@@ -99,6 +99,34 @@ class HomeAssistantBridgeLatencyTests(SimpleTestCase):
         request.assert_called_once()
         self.assertEqual(self.bridge.cloud.call_args.args[1], {"status": "uncertain"})
 
+    def test_tv_already_off_has_fresh_read_receipt_and_no_power_toggle(self):
+        command = {**self.command, "entity_id": "media_player.tv", "domain": "media_player", "service": "turn_off", "data": {}}
+        with patch.object(bridge_module, "request_json", return_value={"entity_id": "media_player.tv", "state": "off", "attributes": {}}) as request:
+            self.assertEqual(self.bridge.execute(command), "accepted")
+        request.assert_called_once()
+        self.assertTrue(request.call_args.args[0].endswith('/api/states/media_player.tv'))
+        receipt = self.bridge.cloud.call_args.args[1]
+        self.assertTrue(receipt["observation"]["before_service"])
+        self.assertNotIn("after_service", receipt["observation"])
+
+    def test_tv_unknown_state_never_gets_a_blind_off_request(self):
+        command = {**self.command, "entity_id": "media_player.tv", "domain": "media_player", "service": "turn_off", "data": {}}
+        for state in ({"entity_id": "media_player.tv", "state": "unknown"}, TimeoutError()):
+            with self.subTest(state=type(state).__name__):
+                with patch.object(bridge_module, "request_json", side_effect=state if isinstance(state, Exception) else None, return_value=state) as request:
+                    self.assertEqual(self.bridge.execute(command), "failed")
+                request.assert_called_once()
+                self.assertEqual(self.bridge.cloud.call_args.args[1], {"status": "failed", "failure_code": "preflight_unavailable"})
+
+    def test_tv_on_still_sends_one_off_service_and_reads_its_result(self):
+        command = {**self.command, "entity_id": "media_player.tv", "domain": "media_player", "service": "turn_off", "data": {}}
+        with patch.object(bridge_module, "request_json", side_effect=[
+                {"entity_id": "media_player.tv", "state": "on"}, [],
+                {"entity_id": "media_player.tv", "state": "off"}]) as request:
+            self.assertEqual(self.bridge.execute(command), "accepted")
+        self.assertEqual(request.call_count, 3)
+        self.assertEqual(len([call for call in request.call_args_list if len(call.args) > 2]), 1)
+
     def test_lost_single_start_response_does_not_call_home_assistant(self):
         self.bridge.cloud.side_effect = TimeoutError
         with patch.object(bridge_module, "request_json") as request:

@@ -570,6 +570,33 @@ class HomeAssistantTests(TestCase):
         self.assertEqual(self.post(endpoint, {"status": "failed"}).status_code, 409)
         self.assertEqual(self.post(self.prefix + "poll/").json()["commands"], [])
 
+    def test_preflight_satisfied_receipt_confirms_state_without_claiming_a_service_ran(self):
+        _, endpoint = self.started_command()
+        observation = self.observation(state="on")
+        observation.pop("after_service")
+        observation["before_service"] = True
+        response = self.post(endpoint, {"status": "accepted", "observation": observation})
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["reported_state_verified"])
+        self.assertTrue(response.json()["already_in_requested_state"])
+        self.assertIn("no service was called", response.json()["message"])
+
+    def test_preflight_cannot_skip_a_mismatched_or_stale_requested_effect(self):
+        for fields in ({"state": "off"}, {"age_seconds": 8}):
+            _, endpoint = self.started_command()
+            observation = self.observation(**fields)
+            observation.pop("after_service")
+            observation["before_service"] = True
+            self.assertEqual(self.post(endpoint, {"status": "accepted", "observation": observation}).status_code, 400)
+
+    def test_preflight_failure_reports_that_no_service_was_called(self):
+        _, endpoint = self.started_command()
+        response = self.post(endpoint, {"status": "failed", "failure_code": "preflight_unavailable"})
+        self.assertEqual(response.json()["status"], "failed")
+        self.assertEqual(response.json()["failure_code"], "preflight_unavailable")
+        self.assertFalse(response.json()["reported_state_verified"])
+        self.assertIn("no service was called", response.json()["message"])
+
     def test_observation_requires_exact_target_fresh_read_and_post_service_marker(self):
         for fields in ({"entity_id": "light.foreign"}, {"after_service": False},
                        {"age_seconds": 6}, {"age_seconds": float("nan")},

@@ -258,6 +258,8 @@ def apply_states(connection, payload):
         current.last_seen_at = now
         current.save(update_fields=["last_seen_at"])
         _reconcile_accepted_commands(current, observations, now)
+        from .home_skills import reconcile
+        reconcile(current.user_id)
         _publish_states(current.pk, observations, baseline=baseline)
         HomeAssistantStateBatch.objects.create(connection=current, batch_id=batch_id, body_hash=body_hash)
     return {"applied": applied, "already_applied": False}
@@ -476,7 +478,8 @@ def command_observation_verified(command):
     return bool(command.status == "observed" and command.started_at and command.accepted_at
                 and command.observed_at and command.observed_at >= command.started_at
                 and isinstance(observation, dict)
-                and (observation.get("after_service") is True or observation.get("after_dispatch") is True)
+                and (observation.get("after_service") is True or observation.get("after_dispatch") is True
+                     or observation.get("before_service") is True)
                 and observation.get("entity_id") == command.entity.entity_id
                 and _number(observation.get("age_seconds")) and 0 <= observation["age_seconds"] <= 5
                 and observation_matches(command.entity.domain, command.service, command.data, observation))
@@ -484,16 +487,19 @@ def command_observation_verified(command):
 
 def record_observation(command, payload, now):
     """Caller holds owner, connection and command locks; observation is optional."""
-    if not isinstance(payload, dict) or payload.get("after_service") is not True:
+    if not isinstance(payload, dict) or not (payload.get("after_service") is True or payload.get("before_service") is True):
         raise InvalidReport("A fresh read after the service call is required.")
-    observation = {**normalize_state(payload, maximum_age=5), "after_service": True}
+    preflight = payload.get("before_service") is True
+    observation = {**normalize_state(payload, maximum_age=5), "before_service" if preflight else "after_service": True}
+    if preflight and not observation_matches(command.entity.domain, command.service, command.data, observation):
+        raise InvalidReport("The preflight read must match every requested effect before skipping a service.")
     if observation["entity_id"] != command.entity.entity_id:
         raise InvalidReport("Observation target does not match the command.")
     observed = now - timedelta(seconds=observation["age_seconds"])
     latest = HomeAssistantCommand.objects.filter(entity_id=command.entity_id).order_by("-created_at", "-pk").values_list("pk", flat=True).first()
     if (not command.started_at or observed < command.started_at or latest != command.pk
             or not command.entity.present or command.entity.disabled
-            or command.observed_at and observed <= command.observed_at):
+            or command.observed_at and observed <= command.observed_at and not preflight):
         return False
     command.observation, command.observed_at = observation, observed
     if observation_matches(command.entity.domain, command.service, command.data, observation):
@@ -513,6 +519,8 @@ def receipt(command):
             status="expired", finished_at=timezone.now())
         command.refresh_from_db()
     verified = command_observation_verified(command)
+    already_satisfied = verified and command.observation.get("before_service") is True
+    failure_code = command.observation.get("failure_code") if isinstance(command.observation, dict) else None
     status = "accepted" if command.status == "observed" and not verified else command.status
     return {"command_id": str(command.pk), "device": command.entity.name, "entity_id": command.entity.entity_id,
             "service": command.service, "status": status,
@@ -520,11 +528,15 @@ def receipt(command):
             "state_confirmation_supported": _expected_effect(command.entity.domain, command.service, command.data) is not None,
             "confirmation": "reported_state_matched" if verified else "reported_state" if command.observed_at else "unverified",
             "reported_state_verified": verified, "physical_completion_verified": False,
+            "already_in_requested_state": already_satisfied,
+            "failure_code": failure_code if failure_code == "preflight_unavailable" else None,
             "observation": command.observation if command.observed_at else None,
             "started_at": command.started_at.isoformat() if command.started_at else None,
             "accepted_at": command.accepted_at.isoformat() if command.accepted_at else None,
             "observed_at": command.observed_at.isoformat() if command.observed_at else None,
-            "message": {"queued": "Queued for the home bridge; execution is unconfirmed.",
+            "message": ("Home Assistant already reports the requested state; no service was called." if already_satisfied else
+                        "Home Assistant state could not be checked; no service was called." if failure_code == "preflight_unavailable" else
+                        {"queued": "Queued for the home bridge; execution is unconfirmed.",
                         "sent": "Claimed by the bridge; execution is unconfirmed.",
                         "started": "The bridge started the request; execution is unconfirmed.",
                         "accepted": "Home Assistant accepted the service call; physical completion is unconfirmed.",
@@ -532,7 +544,7 @@ def receipt(command):
                         "failed": "Home Assistant rejected the request.",
                         "uncertain": "The connection failed; the request may have executed. Do not automatically retry.",
                         "expired": "The receipt deadline expired; completion is unconfirmed. Do not automatically retry.",
-                        "cancelled": "Cancelled before dispatch."}.get(status, "Unknown outcome.")}
+                        "cancelled": "Cancelled before dispatch."}.get(status, "Unknown outcome."))}
 
 
 def _tool(name, description, properties, required=()):
