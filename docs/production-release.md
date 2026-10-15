@@ -1,5 +1,10 @@
 # Production release — 13 October 2026
 
+Update, 15 October 2026: the Home Assistant feedback fixes are deployed at
+`36caadeff77afb16f4556a69310c58a14d84a3f3`. See
+[Home Assistant feedback](home-assistant-feedback.md) for the current release,
+verification, and required iPhone rebuild. The original cutover record follows.
+
 The independent agent is deployed on the existing Oracle server alongside the website.
 
 - Deployed source: `6f48443bc84007979a61022a50729f6398e7cac0`.

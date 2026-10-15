@@ -55,3 +55,21 @@ paths, and existing pairing behavior. Linux validation cannot replace that run.
 After installing the rebuilt app, test TV power, source changes, and remote keys
 against the real home. Verify both the spoken/chat response and HA's reported
 state. Device behavior has not been inferred from automated test results.
+
+## Verified release
+
+- Backend code revision `36caadeff77afb16f4556a69310c58a14d84a3f3` is deployed.
+  Public `/api/v1/agent/health/` returned this revision with status `ok`; all five
+  agent containers were healthy after activation.
+- Image `charm-agent:oracle-36caade` was built on the existing Oracle server.
+  A private database backup was created and its archive structure checked before
+  activation. The previous source/image release remains available for rollback.
+  Django checks passed, and `migrate --check` required no schema changes.
+- Full local backend suite: **923 tests, 903 passed, 20 skipped**, no failures.
+  Seven focused tests also passed against an isolated PostgreSQL container,
+  including concurrent command claims and duplicate state feedback. That fixture
+  container and its data were removed after the run.
+- Python syntax, Codemagic YAML, and embedded shell syntax checks passed.
+- Native simulator tests and the new phone archive must run in Codemagic; they
+  have not been run on Linux. The next artifact is version **0.2.43 (44)**.
+  Real-home behavior still requires testing after installation.
