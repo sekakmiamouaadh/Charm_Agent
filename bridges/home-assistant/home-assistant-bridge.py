@@ -23,7 +23,8 @@ ATTRIBUTES = {"supported_features", "device_class", "unit_of_measurement", "brig
               "min_color_temp_kelvin", "max_color_temp_kelvin", "temperature", "current_temperature",
               "target_temp_high", "target_temp_low", "min_temp", "max_temp", "hvac_modes", "hvac_action",
               "fan_modes", "preset_modes", "percentage", "current_position", "volume_level",
-              "is_volume_muted", "source_list", "options", "min", "max", "step", "battery_level"}
+              "is_volume_muted", "source_list", "options", "min", "max", "step", "battery_level",
+              "fan_mode", "preset_mode", "source", "option"}
 
 
 class BridgeError(Exception):

@@ -22,8 +22,8 @@ from .device_execution import admit_command, ExecutionRejected
 NAME = re.compile(r"^[a-z0-9_]+$")
 ENTITY = re.compile(r"^[a-z0-9_]+\.[a-z0-9_]+$")
 FRESH = timedelta(seconds=30)
-COMMAND_RECEIPT_WAIT_SECONDS = 3.0
-COMMAND_ACCEPTED_GRACE_SECONDS = 0.75
+COMMAND_RECEIPT_WAIT_SECONDS = 8.0
+COMMAND_ACCEPTED_GRACE_SECONDS = 5.0
 PAGE_SIZE = 25
 TOOL_RESULT_LIMIT = 7600
 # Device capabilities only. Do not import location history, camera URLs, tokens,
@@ -268,7 +268,10 @@ def _reconcile_accepted_commands(connection, observations, now):
 
     A service can return before an integration reports its resulting state. Only
     the latest accepted command may gain software-state evidence, and only from
-    an owned observation received after acceptance and within its deadline.
+    an owned observation received after dispatch and within its deadline.
+    Fast integrations can report before the service-response receipt reaches
+    the cloud. Retain that evidence while started; acceptance must still arrive
+    before it can confirm anything.
     The caller already holds account and connection locks.
     """
     identifiers = {item["id"] for item in observations}
@@ -279,22 +282,22 @@ def _reconcile_accepted_commands(connection, observations, now):
     commands = {row.entity_id: row for row in HomeAssistantCommand.objects.select_for_update(
         of=("self",)).select_related("entity").filter(
         entity__connection=connection, entity_id__in=identifiers, entity__present=True,
-        entity__disabled=False, status="accepted", started_at__isnull=False,
-        accepted_at__isnull=False, expires_at__gt=now, pk=Subquery(latest))}
+        entity__disabled=False, status__in=["started", "accepted"], started_at__isnull=False,
+        expires_at__gt=now, pk=Subquery(latest))}
     changed = {}
     for item in observations:
         command = commands.get(item["id"])
         observed = item["observed_at"]
-        if (command is None or command.status != "accepted" or observed is None
-                or observed < command.accepted_at or observed < command.started_at
+        if (command is None or command.status not in {"started", "accepted"} or observed is None
+                or observed < command.started_at
                 or observed > now or now - observed > timedelta(seconds=5)
                 or command.observed_at and observed <= command.observed_at):
             continue
         command.observation = {"entity_id": command.entity.entity_id, "state": item["state"],
             "attributes": item["attributes"], "age_seconds": (now - observed).total_seconds(),
-            "after_service": True}
+            "after_dispatch": True}
         command.observed_at = observed
-        if observation_matches(command.entity.domain, command.service, command.data, command.observation):
+        if command.accepted_at and observation_matches(command.entity.domain, command.service, command.data, command.observation):
             command.status = "observed"
         changed[command.pk] = command
     HomeAssistantCommand.objects.bulk_update(list(changed.values()),
@@ -364,16 +367,8 @@ def _equal_number(actual, expected, tolerance=0.000001):
     return _number(actual) and _number(expected) and abs(actual - expected) <= tolerance
 
 
-def observation_matches(domain, service, data, observation):
-    """Match explicit software-state effects only; never infer physical success.
-
-    Every requested field must be covered. For example a light can report on
-    while a requested color is wrong, so on alone cannot confirm that request.
-    Toggle and integration-specific services deliberately have no predicate.
-    """
-    state, attrs = observation.get("state"), observation.get("attributes", {})
-    if not isinstance(state, str) or state in {"unknown", "unavailable"} or not isinstance(attrs, dict):
-        return False
+def _expected_effect(domain, service, data):
+    """Describe only effects whose reported HA state can be checked exactly."""
     expected_state, expected_states, checks = None, None, {}
     if domain in {"light", "switch", "fan", "input_boolean", "humidifier"} and service in {"turn_on", "turn_off"}:
         expected_state = "on" if service == "turn_on" else "off"
@@ -388,7 +383,7 @@ def observation_matches(domain, service, data, observation):
         if service == "set_cover_position":
             checks = {"position": ("current_position", 0, 100)}
             if "position" not in data:
-                return False
+                return None
         else:
             expected_state = "open" if service == "open_cover" else "closed"
     elif domain == "climate" and service in {"set_temperature", "set_hvac_mode"}:
@@ -397,19 +392,19 @@ def observation_matches(domain, service, data, observation):
                   "target_temp_low": ("target_temp_low", -100, 200),
                   "hvac_mode": ("__state__", None, None)}
         if not data or service == "set_hvac_mode" and "hvac_mode" not in data:
-            return False
+            return None
     elif domain == "fan" and service == "set_percentage":
         checks = {"percentage": ("percentage", 0, 100)}
         if "percentage" not in data:
-            return False
+            return None
     elif domain in {"number", "input_number"} and service == "set_value":
         checks = {"value": ("__number_state__", -1e15, 1e15)}
         if "value" not in data:
-            return False
+            return None
     elif domain in {"select", "input_select"} and service == "select_option":
         checks = {"option": ("__state__", None, None)}
         if "option" not in data:
-            return False
+            return None
     elif domain == "media_player" and service in {"turn_on", "turn_off"}:
         # HA defines these as powered-on software states. Standby, unknown,
         # integration-specific states and relative/toggle effects remain
@@ -420,8 +415,26 @@ def observation_matches(domain, service, data, observation):
         key = "volume_level" if service == "volume_set" else "is_volume_muted"
         checks = {key: (key, 0, 1)}
         if key not in data:
-            return False
+            return None
+    elif domain == "media_player" and service == "select_source":
+        checks = {"source": ("source", None, None)}
+        if "source" not in data:
+            return None
     else:
+        return None
+    if set(data) - set(checks):
+        return None
+    return expected_state, expected_states, checks
+
+
+def observation_matches(domain, service, data, observation):
+    """Check every requested effect against HA's report, never physical success."""
+    effect = _expected_effect(domain, service, data)
+    if effect is None:
+        return False
+    expected_state, expected_states, checks = effect
+    state, attrs = observation.get("state"), observation.get("attributes", {})
+    if not isinstance(state, str) or state in {"unknown", "unavailable"} or not isinstance(attrs, dict):
         return False
     if expected_state is not None and state != expected_state:
         return False
@@ -462,7 +475,8 @@ def command_observation_verified(command):
     observation = command.observation
     return bool(command.status == "observed" and command.started_at and command.accepted_at
                 and command.observed_at and command.observed_at >= command.started_at
-                and isinstance(observation, dict) and observation.get("after_service") is True
+                and isinstance(observation, dict)
+                and (observation.get("after_service") is True or observation.get("after_dispatch") is True)
                 and observation.get("entity_id") == command.entity.entity_id
                 and _number(observation.get("age_seconds")) and 0 <= observation["age_seconds"] <= 5
                 and observation_matches(command.entity.domain, command.service, command.data, observation))
@@ -502,6 +516,8 @@ def receipt(command):
     status = "accepted" if command.status == "observed" and not verified else command.status
     return {"command_id": str(command.pk), "device": command.entity.name, "entity_id": command.entity.entity_id,
             "service": command.service, "status": status,
+            "acknowledged": status in {"accepted", "observed"},
+            "state_confirmation_supported": _expected_effect(command.entity.domain, command.service, command.data) is not None,
             "confirmation": "reported_state_matched" if verified else "reported_state" if command.observed_at else "unverified",
             "reported_state_verified": verified, "physical_completion_verified": False,
             "observation": command.observation if command.observed_at else None,
@@ -640,6 +656,8 @@ def run_tool(user_id, name, arguments, *, execution_key=None):
             if now >= deadline:
                 break
             if command.status == "accepted":
+                if _expected_effect(command.entity.domain, command.service, command.data) is None:
+                    break  # This service exposes an acknowledgment, not a checkable target state.
                 if accepted_deadline is None:
                     age = ((timezone.now() - command.accepted_at).total_seconds()
                            if command.accepted_at else COMMAND_ACCEPTED_GRACE_SECONDS)

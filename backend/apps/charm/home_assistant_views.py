@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import json
 import secrets
+from datetime import timedelta
 from time import monotonic
 from functools import wraps
 
@@ -224,9 +225,23 @@ def command(request, connection, command_id):
         else:
             return JsonResponse({"error": "Invalid receipt."}, status=400)
         row.status = action
+        # The HA event socket can beat the REST acceptance receipt. Such an
+        # observation is retained while started, but is never confirmation until
+        # HA's service response has also been acknowledged. Fence newer commands
+        # and stale evidence just as for the normal post-service read.
+        if (action == "accepted" and row.observed_at and row.started_at
+                and row.observed_at >= row.started_at and row.observed_at <= now
+                and now - row.observed_at <= timedelta(seconds=5)
+                and row.entity.present and not row.entity.disabled
+                and row.observation.get("after_dispatch") is True
+                and ha.observation_matches(row.entity.domain, row.service, row.data, row.observation)
+                and HomeAssistantCommand.objects.filter(entity_id=row.entity_id).order_by(
+                    "-created_at", "-pk").values_list("pk", flat=True).first() == row.pk):
+            row.status = "observed"
         if action == "accepted" and "observation" in data:
             try:
-                ha.record_observation(row, data["observation"], now)
+                if row.status != "observed":
+                    ha.record_observation(row, data["observation"], now)
             except ha.InvalidReport as exc:
                 return JsonResponse({"error": str(exc)}, status=400)
         row.save(update_fields=["status", "finished_at", "started_at", "accepted_at", "observed_at", "observation"])

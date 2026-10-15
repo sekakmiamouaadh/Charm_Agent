@@ -45,6 +45,14 @@ struct HomeAssistantSettingsView: View {
                         .accessibilityAddTraits(.updatesFrequently)
                 }
             }
+            if !controller.commandFeedback.isEmpty {
+                Section(text("Last command", "آخر أمر")) {
+                    Text(controller.commandFeedback)
+                        .font(.footnote)
+                        .accessibilityIdentifier("ha-command-feedback")
+                        .accessibilityAddTraits(.updatesFrequently)
+                }
+            }
             if !controller.paired || editingServer {
                 connectionForm
             } else {

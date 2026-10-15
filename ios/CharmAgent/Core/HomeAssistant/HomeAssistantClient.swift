@@ -22,10 +22,13 @@ protocol HomeAssistantServing: AnyObject {
     func call(entityID: String, domain: String, service: String, data: [String: Any],
               onAccepted: @MainActor () async -> Void) async throws -> HomeAssistantCallResult
     func stateChanges() -> AsyncThrowingStream<HomeAssistantStateUpdate, Error>
+    func readState(entityID: String) async throws -> HomeAssistantStateChange?
     func cancel()
 }
 
 extension HomeAssistantServing {
+    func readState(entityID: String) async throws -> HomeAssistantStateChange? { nil }
+
     func call(entityID: String, domain: String, service: String, data: [String: Any],
               onAccepted: @MainActor () async -> Void) async throws -> HomeAssistantCallResult {
         let outcome = try await call(entityID: entityID, domain: domain, service: service, data: data)
@@ -282,7 +285,8 @@ final class HomeAssistantClient: HomeAssistantServing {
         "color_mode", "supported_color_modes", "rgb_color", "color_temp_kelvin", "min_color_temp_kelvin",
         "max_color_temp_kelvin", "temperature", "current_temperature", "target_temp_high", "target_temp_low",
         "min_temp", "max_temp", "hvac_modes", "hvac_action", "fan_modes", "preset_modes", "percentage",
-        "current_position", "volume_level", "is_volume_muted", "source_list", "options", "min", "max", "step", "battery_level"]
+        "current_position", "volume_level", "is_volume_muted", "source_list", "options", "min", "max", "step", "battery_level",
+        "fan_mode", "preset_mode", "source", "option"]
 
     static func stateChange(_ value: [String: Any], receivedAt: Date = Date()) -> HomeAssistantStateChange? {
         guard let entity = value["entity_id"] as? String,
@@ -436,21 +440,23 @@ final class HomeAssistantClient: HomeAssistantServing {
         // The service is never retried. A missing/failed read keeps its accepted
         // outcome and cannot be mistaken for a failed physical action.
         var observation: HomeAssistantStateChange?
-        if !Task.isCancelled {
-            do {
-                var read = URLRequest(url: baseURL.appendingPathComponent("api/states/\(entityID)"))
-                read.cachePolicy = .reloadIgnoringLocalCacheData
-                read.timeoutInterval = 2
-                read.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
-                let (body, response) = try await observationSession.data(for: read)
-                if let response = response as? HTTPURLResponse, response.statusCode == 200,
-                   body.count <= 1_000_000,
-                   let value = try JSONSerialization.jsonObject(with: body) as? [String: Any],
-                   let state = Self.stateChange(value), state.entityID == entityID {
-                    observation = state
-                }
-            } catch { /* Acceptance is durable even when feedback is unavailable. */ }
-        }
+        if !Task.isCancelled { observation = try? await readState(entityID: entityID) }
         return HomeAssistantCallResult(accepted: true, observation: observation)
+    }
+
+    func readState(entityID: String) async throws -> HomeAssistantStateChange? {
+        guard entityID.range(of: "^[a-z0-9_]+\\.[a-z0-9_]+$", options: .regularExpression) != nil else {
+            throw CharmError.message("Invalid Home Assistant command target.")
+        }
+        var read = URLRequest(url: baseURL.appendingPathComponent("api/states/\(entityID)"))
+        read.cachePolicy = .reloadIgnoringLocalCacheData
+        read.timeoutInterval = 2
+        read.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+        let (body, response) = try await observationSession.data(for: read)
+        guard let response = response as? HTTPURLResponse, response.statusCode == 200,
+              body.count <= 1_000_000,
+              let value = try JSONSerialization.jsonObject(with: body) as? [String: Any],
+              let state = Self.stateChange(value), state.entityID == entityID else { return nil }
+        return state
     }
 }

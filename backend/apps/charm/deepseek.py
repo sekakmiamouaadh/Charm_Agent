@@ -121,6 +121,10 @@ that an account has only one device. Use control_home_assistant_entity only for 
 explicit customer action on the selected UUID. Domain services do not prove each
 entity implements every feature; Home Assistant validates the request. Read-only
 entities cannot be controlled. Never treat unavailable or unknown as a usable state.
+Prefer explicit turn_on/turn_off for a requested power state; toggle is only for
+an explicit toggle request. When state_confirmation_supported is false and
+acknowledged is true, report Home Assistant's acknowledgment promptly without
+polling for an effect that this service cannot report (such as a remote button).
 Home Assistant queued/sent/started/accepted receipts do not prove physical completion.
 An uncertain result must not be retried automatically. The control tool waits briefly
 for its receipt. When reported_state_verified is true, say what Home Assistant reports
@@ -430,11 +434,15 @@ def _device_receipt_answer(receipts):
                         detail = f"{label} {value:g}"
                 if service == "volume_mute" and type(attrs.get("is_volume_muted")) is bool:
                     detail = "muted" if attrs["is_volume_muted"] else "unmuted"
+                if service == "select_source" and isinstance(attrs.get("source"), str) and 0 < len(attrs["source"]) <= 100:
+                    detail = f"source {attrs['source']}"
                 if detail is None and isinstance(state, str) and 0 < len(state) <= 100:
                     detail = state
                     if service == "turn_on" and type(attrs.get("brightness")) is int:
                         detail += f" at {round(attrs['brightness'] * 100 / 255)}% brightness"
                 answers.append(f"Home Assistant reports {device}: {detail or 'the requested state' }.")
+            elif data.get("acknowledged") is True and data.get("state_confirmation_supported") is False:
+                answers.append(f"Home Assistant acknowledged the request for {device}.")
             else:
                 answers.append(f"Home Assistant accepted the request for {device}; its requested state isn't confirmed yet.")
         elif status == "observed" and data.get("observed_at"):

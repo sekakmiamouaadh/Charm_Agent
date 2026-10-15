@@ -667,6 +667,45 @@ class HomeAssistantTests(TestCase):
     def state_batch(self, states, **values):
         return {"batch_id": str(uuid4()), "states": states, "batch_age_seconds": 0, **values}
 
+    def test_tv_source_change_requires_the_actual_requested_source_report(self):
+        inventory = snapshot()
+        inventory["entities"].append({"entity_id": "media_player.fixture", "name": "Fixture TV", "state": "on", "age_seconds": 0})
+        inventory["services"]["media_player"] = {"select_source": {"target": {}, "fields": {"source": {}}}}
+        self.post(self.prefix + "sync/", inventory)
+        self.entity = self.connection.entities.get(entity_id="media_player.fixture")
+        _, endpoint = self.started_command(service="select_source", data={"source": "HDMI 2"})
+        pending = self.post(endpoint, {"status": "accepted", "observation": self.observation(
+            entity_id=self.entity.entity_id, attributes={"source": "HDMI 1"})}).json()
+        self.assertTrue(pending["acknowledged"])
+        self.assertTrue(pending["state_confirmation_supported"])
+        self.assertFalse(pending["reported_state_verified"])
+        confirmed = self.post(endpoint, {"status": "accepted", "observation": self.observation(
+            entity_id=self.entity.entity_id, attributes={"source": "HDMI 2"})}).json()
+        self.assertTrue(confirmed["reported_state_verified"])
+        answer = deepseek._device_receipt_answer([("control_home_assistant_entity", json.dumps(confirmed))])
+        self.assertIn("source HDMI 2", answer)
+
+    def test_remote_button_acknowledgment_returns_without_waiting_for_impossible_state(self):
+        inventory = snapshot()
+        inventory["entities"].append({"entity_id": "remote.fixture", "name": "Fixture remote", "state": "on", "age_seconds": 0})
+        inventory["services"]["remote"] = {"send_command": {"target": {}, "fields": {"command": {}}}}
+        self.post(self.prefix + "sync/", inventory)
+        self.entity = self.connection.entities.get(entity_id="remote.fixture")
+        def acknowledge(_):
+            command = HomeAssistantCommand.objects.latest("created_at")
+            HomeAssistantCommand.objects.filter(pk=command.pk).update(status="accepted",
+                started_at=timezone.now(), accepted_at=timezone.now())
+        with patch.object(ha, "COMMAND_RECEIPT_WAIT_SECONDS", 8), \
+                patch.object(ha.time, "sleep", side_effect=acknowledge) as sleep:
+            result = self.control(service="send_command", data={"command": "KEY_HOME"})
+        self.assertTrue(result["acknowledged"])
+        self.assertFalse(result["state_confirmation_supported"])
+        self.assertFalse(result["reported_state_verified"])
+        sleep.assert_called_once()
+        answer = deepseek._device_receipt_answer([("control_home_assistant_entity", json.dumps(result))])
+        self.assertIn("Home Assistant acknowledged", answer)
+        self.assertNotIn("isn't confirmed", answer)
+
     def test_incremental_states_are_owned_monotonic_and_do_not_prune_inventory(self):
         report = self.state_batch([self.observation(state="on", attributes={"brightness": 40, "password": "never-store"}),
                                   self.observation(entity_id="light.not_owned", state="off")])
@@ -820,6 +859,58 @@ class HomeAssistantTests(TestCase):
         self.assertEqual(ha.receipt(command)["status"], "observed")
         self.assertTrue(ha.command_observation_verified(command))
         self.assertFalse(ha.receipt(command)["physical_completion_verified"])
+        self.assertEqual(HomeAssistantCommand.objects.count(), 1)
+
+    def test_fast_state_event_is_retained_until_service_acceptance_arrives(self):
+        command_id, endpoint = self.started_command(data={"brightness": 40})
+        response = self.post(self.prefix + "states/", self.state_batch([self.observation()]))
+        self.assertEqual(response.status_code, 200)
+        pending = HomeAssistantCommand.objects.select_related("entity").get(pk=command_id)
+        self.assertEqual(pending.status, "started")
+        self.assertFalse(ha.command_observation_verified(pending))
+        self.assertIsNotNone(pending.observed_at)
+        accepted = self.post(endpoint, {"status": "accepted"})
+        self.assertEqual(accepted.json()["status"], "observed")
+        self.assertTrue(accepted.json()["reported_state_verified"])
+        self.assertFalse(accepted.json()["physical_completion_verified"])
+        answer = deepseek._device_receipt_answer([("control_home_assistant_entity", json.dumps(accepted.json()))])
+        self.assertIn("Home Assistant reports", answer)
+        self.assertNotIn("isn't confirmed", answer)
+        self.assertEqual(HomeAssistantCommand.objects.count(), 1)
+
+    def test_buffered_event_cannot_confirm_rejected_stale_or_superseded_command(self):
+        for case in ("failed", "uncertain", "stale", "superseded"):
+            with self.subTest(case=case):
+                command_id, endpoint = self.started_command()
+                self.post(self.prefix + "states/", self.state_batch([self.observation()]))
+                if case == "stale":
+                    HomeAssistantCommand.objects.filter(pk=command_id).update(
+                        observed_at=timezone.now() - timedelta(seconds=6))
+                elif case == "superseded":
+                    self.control(service="turn_off")
+                response = self.post(endpoint, {"status": case if case in {"failed", "uncertain"} else "accepted"})
+                self.assertEqual(response.status_code, 200)
+                self.assertFalse(response.json()["reported_state_verified"])
+                self.assertNotEqual(response.json()["status"], "observed")
+
+    def test_control_wait_includes_state_feedback_after_the_old_acceptance_cutoff(self):
+        elapsed = 0
+        def receive(interval):
+            nonlocal elapsed
+            elapsed += interval
+            command = HomeAssistantCommand.objects.latest("created_at")
+            if command.status == "queued":
+                HomeAssistantCommand.objects.filter(pk=command.pk).update(status="accepted",
+                    started_at=timezone.now(), accepted_at=timezone.now())
+            elif elapsed >= 1.5:
+                self.post(self.prefix + "states/", self.state_batch([self.observation()]))
+        with patch.object(ha, "COMMAND_RECEIPT_WAIT_SECONDS", 8), \
+                patch.object(ha.time, "monotonic", side_effect=lambda: elapsed), \
+                patch.object(ha.time, "sleep", side_effect=receive):
+            result = self.control()
+        self.assertEqual(result["status"], "observed")
+        self.assertGreaterEqual(elapsed, 1.5)
+        self.assertLess(elapsed, 2)
         self.assertEqual(HomeAssistantCommand.objects.count(), 1)
 
     def test_delayed_receipt_refuses_stale_pre_acceptance_mismatched_and_expired_feedback(self):

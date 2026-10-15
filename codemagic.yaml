@@ -17,6 +17,12 @@ workflows:
           set -euo pipefail
           xcodebuild -version
           git rev-parse HEAD
+      - name: Test Home Assistant feedback on an iPhone simulator
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          cd "$CM_BUILD_DIR"
+          bash ios/scripts/test-home-assistant.sh
       - name: Archive the iPhone app without signing
         script: |
           #!/bin/bash
@@ -60,3 +66,5 @@ workflows:
       - artifacts/codemagic/*.ipa
       - artifacts/codemagic/build-info.txt
       - artifacts/codemagic/xcodebuild.log
+      - artifacts/codemagic/home-assistant-tests.log
+      - artifacts/codemagic/HomeAssistantTests.xcresult

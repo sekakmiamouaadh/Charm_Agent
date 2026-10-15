@@ -44,6 +44,11 @@ class HomeAssistantBridgeLatencyTests(SimpleTestCase):
         self.assertTrue(receipt["observation"]["after_service"])
         self.assertEqual(receipt["observation"]["attributes"], {"brightness": 40})
 
+    def test_source_and_mode_reports_survive_bridge_sanitizing_without_secrets(self):
+        report = self.bridge.observation({"entity_id": "media_player.fixture", "state": "on",
+            "attributes": {"source": "HDMI 2", "fan_mode": "auto", "preset_mode": "eco", "option": "test", "access_token": "private"}})
+        self.assertEqual(report["attributes"], {"source": "HDMI 2", "fan_mode": "auto", "preset_mode": "eco", "option": "test"})
+
     def test_api_acceptance_is_persisted_before_a_slow_state_read(self):
         def request(url, _token, _data=None, **kwargs):
             if "/api/states/" in url:

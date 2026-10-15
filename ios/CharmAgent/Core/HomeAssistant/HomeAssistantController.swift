@@ -19,6 +19,7 @@ extension CharmAPI: HomeAssistantBackend {}
 final class HomeAssistantController: NSObject, ObservableObject, NetServiceBrowserDelegate, NetServiceDelegate {
     @Published var discovered = [DiscoveredHomeAssistant]()
     @Published var status = ""
+    @Published private(set) var commandFeedback = ""
     @Published var busy = false
     @Published private(set) var paired = false
     @Published private(set) var connected = false
@@ -45,6 +46,9 @@ final class HomeAssistantController: NSObject, ObservableObject, NetServiceBrows
     private var eventTask: Task<Void, Never>?
     private var eventReceiverTask: Task<Void, Never>?
     private var stateUploadTask: Task<Void, Never>?
+    private var feedbackTasks = [UUID: Task<Void, Never>]()
+    private var feedbackEntities = [UUID: String]()
+    private var latestCommandID: UUID?
     private var stateRevision = 0
     private var activeCommands = 0
     private var stateWritesInFlight = 0
@@ -355,6 +359,11 @@ final class HomeAssistantController: NSObject, ObservableObject, NetServiceBrows
     }
 
     private func cancelBridgeTasks() {
+        feedbackTasks.values.forEach { $0.cancel() }
+        feedbackTasks.removeAll()
+        feedbackEntities.removeAll()
+        latestCommandID = nil
+        commandFeedback = ""
         bridgeTask?.cancel(); bridgeTask = nil
         inventoryTask?.cancel(); inventoryTask = nil
         eventTask?.cancel(); eventTask = nil
@@ -457,17 +466,24 @@ final class HomeAssistantController: NSObject, ObservableObject, NetServiceBrows
             // single-start grant permits execution; never retry it or the service.
             _ = try await api.homeAssistant(endpoint, payload: ["status": "started"])
             guard generation == expected, !Task.isCancelled, canBridge else { return }
+            latestCommandID = commandID
+            commandFeedback = "Command sent. Waiting for Home Assistant's response."
+            for id in feedbackEntities.filter({ $0.value == entity }).keys {
+                feedbackTasks.removeValue(forKey: id)?.cancel()
+                feedbackEntities.removeValue(forKey: id)
+            }
             stateRevision += 1
             activeCommands += 1
             defer {
                 if generation == expected { activeCommands -= 1; stateRevision += 1 }
             }
             var receipt: [String: Any]
+            var acceptanceReceipt: [String: Any]?
             do {
                 let outcome = try await server.call(entityID: entity, domain: domain, service: service, data: data,
                     onAccepted: { [weak self] in
                         guard let self else { return }
-                        _ = await self.sendCommandReceipt(endpoint, payload: ["status": "accepted"], expected: expected)
+                        acceptanceReceipt = await self.sendCommandReceipt(endpoint, payload: ["status": "accepted"], expected: expected)
                     })
                 guard generation == expected, !Task.isCancelled else { return }
                 receipt = ["status": outcome.accepted ? "accepted" : "failed"]
@@ -477,12 +493,20 @@ final class HomeAssistantController: NSObject, ObservableObject, NetServiceBrows
                     receipt["observation"] = payload
                     latestStates[entity] = observation
                     applyState(observation)
-                } else if outcome.accepted {
-                    return // Acceptance already posted; no duplicate empty feedback.
+                } else if outcome.accepted, let acceptanceReceipt {
+                    if acceptanceReceipt["status"] as? String == "accepted",
+                       acceptanceReceipt["state_confirmation_supported"] as? Bool != false {
+                        watchCommand(commandID, endpoint: endpoint, entity: entity, server: server, expected: expected)
+                    }
+                    return
                 }
             } catch { receipt = ["status": "uncertain"] }
             guard generation == expected, !Task.isCancelled else { return }
-            _ = await sendCommandReceipt(endpoint, payload: receipt, expected: expected)
+            let result = await sendCommandReceipt(endpoint, payload: receipt, expected: expected)
+            if result?["status"] as? String == "accepted",
+               result?["state_confirmation_supported"] as? Bool != false {
+                watchCommand(commandID, endpoint: endpoint, entity: entity, server: server, expected: expected)
+            }
         } catch {
             guard generation == expected, !Task.isCancelled else { return }
             // Isolate one denied/lost start so later unstarted commands in the
@@ -491,23 +515,76 @@ final class HomeAssistantController: NSObject, ObservableObject, NetServiceBrows
         }
     }
 
-    private func sendCommandReceipt(_ endpoint: String, payload: [String: Any], expected: Int) async -> Bool {
-        let started = Date()
-        for attempt in 0..<2 {
-            guard generation == expected, !Task.isCancelled else { return false }
-            do {
-                _ = try await api.homeAssistant(endpoint, payload: payload)
-                return generation == expected && !Task.isCancelled
-            } catch {
-                guard generation == expected, !Task.isCancelled else { return false }
-                if attempt == 1 || Date().timeIntervalSince(started) >= 2 {
-                    status = "Command receipt unavailable. \(error.localizedDescription)"
-                    return false
+    /// Retry read-only feedback independently; never replay the HA service or
+    /// hold up the next command while an integration settles to its new state.
+    private func watchCommand(_ id: UUID, endpoint: String, entity: String,
+                              server: any HomeAssistantServing, expected: Int) {
+        feedbackTasks[id]?.cancel()
+        feedbackEntities[id] = entity
+        feedbackTasks[id] = Task { [weak self] in
+            guard let self else { return }
+            defer {
+                if self.generation == expected {
+                    self.feedbackTasks.removeValue(forKey: id)
+                    self.feedbackEntities.removeValue(forKey: id)
                 }
-                do { try await Task.sleep(for: .milliseconds(100)) } catch { return false }
+            }
+            let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+            while self.generation == expected, !Task.isCancelled, self.canBridge, ContinuousClock.now < deadline {
+                do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
+                guard self.generation == expected, !Task.isCancelled, self.canBridge else { return }
+                let observation = try? await server.readState(entityID: entity)
+                guard self.generation == expected, !Task.isCancelled, self.canBridge else { return }
+                var payload: [String: Any] = ["status": "accepted"]
+                if let observation, observation.entityID == entity {
+                    var state = observation.payload
+                    state["after_service"] = true
+                    payload["observation"] = state
+                    self.latestStates[entity] = observation
+                    self.applyState(observation)
+                }
+                // Even if the GET fails, this retrieves confirmation from the
+                // independent HA state-event stream through the receipt endpoint.
+                let result = await self.sendCommandReceipt(endpoint, payload: payload, expected: expected)
+                if let status = result?["status"] as? String, status != "accepted" { return }
+            }
+            if self.generation == expected, !Task.isCancelled, self.latestCommandID == id {
+                self.commandFeedback = "Home Assistant accepted the command, but has not confirmed the requested state yet."
             }
         }
-        return false
+    }
+
+    private func sendCommandReceipt(_ endpoint: String, payload: [String: Any], expected: Int) async -> [String: Any]? {
+        let started = Date()
+        for attempt in 0..<2 {
+            guard generation == expected, !Task.isCancelled else { return nil }
+            do {
+                let result = try await api.homeAssistant(endpoint, payload: payload)
+                guard generation == expected, !Task.isCancelled else { return nil }
+                if let latestCommandID, !endpoint.contains(latestCommandID.uuidString.lowercased()) { return result }
+                if result["reported_state_verified"] as? Bool == true {
+                    commandFeedback = "Home Assistant confirmed the requested state."
+                } else if result["acknowledged"] as? Bool == true,
+                          result["state_confirmation_supported"] as? Bool == false {
+                    commandFeedback = "Home Assistant acknowledged the command."
+                } else if result["status"] as? String == "accepted" {
+                    commandFeedback = "Home Assistant accepted the command. Waiting for its state report."
+                } else if result["status"] as? String == "failed" {
+                    commandFeedback = "Home Assistant rejected the command."
+                } else if result["status"] as? String == "uncertain" {
+                    commandFeedback = "Home Assistant's response was lost. Check the device before retrying."
+                }
+                return result
+            } catch {
+                guard generation == expected, !Task.isCancelled else { return nil }
+                if attempt == 1 || Date().timeIntervalSince(started) >= 2 {
+                    status = "Command receipt unavailable. \(error.localizedDescription)"
+                    return nil
+                }
+                do { try await Task.sleep(for: .milliseconds(100)) } catch { return nil }
+            }
+        }
+        return nil
     }
 
     private func startStateEvents(expected: Int) {

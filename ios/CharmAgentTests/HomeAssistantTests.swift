@@ -334,6 +334,16 @@ final class HomeAssistantTests: XCTestCase {
         HAClientURLProtocol.handler = nil
     }
 
+    func testSourceAndModeFeedbackAreKeptWhilePrivateAttributesAreDropped() {
+        let state = HomeAssistantClient.stateChange(["entity_id": "media_player.tv", "state": "on",
+            "attributes": ["source": "HDMI 2", "fan_mode": "auto", "preset_mode": "eco", "option": "test", "access_token": "private"]])
+        XCTAssertEqual(state?.attributes["source"] as? String, "HDMI 2")
+        XCTAssertEqual(state?.attributes["fan_mode"] as? String, "auto")
+        XCTAssertEqual(state?.attributes["preset_mode"] as? String, "eco")
+        XCTAssertEqual(state?.attributes["option"] as? String, "test")
+        XCTAssertNil(state?.attributes["access_token"])
+    }
+
     func testRejectedOrUncertainServiceNeverReadsStateOrRetriesAction() async throws {
         for status in [400, 503] {
             let requests = HARequestRecorder()
@@ -373,6 +383,54 @@ final class HomeAssistantTests: XCTestCase {
         releaseSnapshot?.resume()
         await Task.yield()
         XCTAssertFalse(controller.paired)
+    }
+
+    func testDelayedTargetReadConfirmsCommandWithoutRepeatingService() async throws {
+        let fixture = ControllerFixture(saved: true)
+        let id = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
+        fixture.backend.commands = [["id": id, "entity_id": "light.desk", "domain": "light", "service": "turn_on", "data": [:]]]
+        fixture.callResult = HomeAssistantCallResult(accepted: true, observation: HomeAssistantStateChange(
+            entityID: "light.desk", state: "off", attributes: [:], receivedAt: Date()))
+        fixture.readState = { entity in
+            HomeAssistantStateChange(entityID: entity, state: "on", attributes: [:], receivedAt: Date())
+        }
+        fixture.backend.onRequest = { endpoint, payload in
+            guard endpoint.contains(id), payload["status"] as? String == "accepted" else { return nil }
+            let state = (payload["observation"] as? [String: Any])?["state"] as? String
+            return ["status": state == "on" ? "observed" : "accepted", "reported_state_verified": state == "on"]
+        }
+        let controller = fixture.controller(runsBridge: true)
+        controller.selectAccount("owner@example.com")
+        let confirmed = await waitUntil { controller.commandFeedback.contains("confirmed the requested state") }
+        XCTAssertTrue(confirmed)
+        XCTAssertEqual(fixture.clients.first?.serviceCalls, 1)
+        XCTAssertEqual(fixture.clients.first?.stateReads, 1)
+        XCTAssertEqual(controller.entities.first { $0["id"] == "light.desk" }?["state"], "on")
+        controller.selectAccount(nil)
+        XCTAssertTrue(controller.commandFeedback.isEmpty)
+    }
+
+    func testSignOutCancelsDelayedCommandFeedbackWithoutSendingLateObservation() async throws {
+        let fixture = ControllerFixture(saved: true)
+        let id = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
+        fixture.backend.commands = [["id": id, "entity_id": "light.desk", "domain": "light", "service": "turn_on", "data": [:]]]
+        fixture.callResult = HomeAssistantCallResult(accepted: true, observation: nil)
+        var resumeRead: CheckedContinuation<HomeAssistantStateChange?, Never>?
+        fixture.readState = { _ in await withCheckedContinuation { resumeRead = $0 } }
+        fixture.backend.onRequest = { endpoint, payload in
+            guard endpoint.contains(id), payload["status"] as? String == "accepted" else { return nil }
+            return ["status": "accepted"]
+        }
+        let controller = fixture.controller(runsBridge: true)
+        controller.selectAccount("owner@example.com")
+        let reading = await waitUntil { resumeRead != nil }
+        XCTAssertTrue(reading)
+        controller.selectAccount(nil)
+        resumeRead?.resume(returning: HomeAssistantStateChange(entityID: "light.desk", state: "on", attributes: [:], receivedAt: Date()))
+        await Task.yield()
+        XCTAssertFalse(fixture.backend.calls.contains { $0.payload["observation"] != nil })
+        XCTAssertTrue(controller.commandFeedback.isEmpty)
+        XCTAssertEqual(fixture.clients.first?.serviceCalls, 1)
     }
 
     func testOrderedEventsRetainABAAndRetrySameBatchIdentityWithIncreasingAge() async throws {
@@ -640,6 +698,8 @@ private final class TestHomeAssistantClient: HomeAssistantServing {
     let baseURL: URL
     var cancelled = false
     var serviceCalls = 0
+    var stateReads = 0
+    var readStateAsync: (@MainActor (String) async -> HomeAssistantStateChange?)?
     var eventConnections = 0
     var events: AsyncThrowingStream<HomeAssistantStateUpdate, Error>.Continuation?
     var fetchAsync: (@MainActor () async -> Void)?
@@ -663,6 +723,10 @@ private final class TestHomeAssistantClient: HomeAssistantServing {
         eventConnections += 1
         return AsyncThrowingStream { events = $0 }
     }
+    func readState(entityID: String) async throws -> HomeAssistantStateChange? {
+        stateReads += 1
+        return await readStateAsync?(entityID)
+    }
     func cancel() { cancelled = true; events?.finish(); events = nil }
 }
 
@@ -677,6 +741,7 @@ private final class ControllerFixture {
     var snapshotAsync: (@MainActor () async -> Void)?
     var callAsync: (@MainActor () async -> Void)?
     var callResult = HomeAssistantCallResult(accepted: false, observation: nil)
+    var readState: (@MainActor (String) async -> HomeAssistantStateChange?)?
     var syncEndpoint: String { "\(backend.connectionID.uuidString.lowercased())/sync/" }
     var settingsEndpoint: String { "\(backend.connectionID.uuidString.lowercased())/settings/" }
     init(saved: Bool = false) {
@@ -700,6 +765,7 @@ private final class ControllerFixture {
             client.fetchAsync = snapshotAsync
             client.callAsync = callAsync
             client.result = callResult
+            client.readStateAsync = readState
             clients.append(client)
             return client
         }, makeKeychain: { [self] _ in store }, runsBridge: runsBridge, isActive: { true })
