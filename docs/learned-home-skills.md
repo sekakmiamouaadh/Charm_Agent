@@ -43,7 +43,7 @@ single power key, guarded by the matching TV's fresh reported state. No Samsung
 transport fallback is hardcoded into the bridge. The live account recipe and
 entity identifiers are stored privately, outside source control.
 
-The existing light-on → TV-off rule should use the guarded recipe. If HA already
+The existing light-on → TV-off rule now uses the guarded recipe. If HA already
 reports off, no toggle is sent. HA can still misreport physical device state;
 receipts explicitly distinguish reported state from physical confirmation.
 
@@ -64,3 +64,21 @@ Backend regressions cover no-op protection, real-state learning, event-before-AC
 account isolation, stale-state refusal, execution deduplication, recipe changes,
 expiry, guarded automation settlement/cancellation, and concurrent admission on
 PostgreSQL. Native tests run in Codemagic; Linux checks are not native validation.
+
+## Verified rollout
+
+- Deployed code: `50b0731b890f83bf5a74be886356475dbab812bd`, image
+  `charm-agent:oracle-50b0731`. Public health reported this revision and all five
+  agent containers were healthy after activation.
+- A private server-side database backup was created and its archive checked.
+  The additive migration applied successfully. The prior release is retained.
+- The account's TV recipe was saved and the existing light rule updated in one
+  transaction. Its prior action plan was backed up privately on the server.
+- Full local backend suite: **950 tests, 929 passed, 21 skipped**, no failures.
+  **28 focused PostgreSQL tests passed**, including concurrent power-key
+  admission and event/acknowledgment races; the disposable database was removed.
+- Python syntax, YAML and Codemagic embedded shell validation passed; migration
+  generation reports no outstanding model changes. Native tests/archive still
+  require Codemagic and have not run on this Linux machine.
+- The home bridge was offline after rollout, with the last TV report too old
+  for control. No post-rollout physical TV-off result is claimed.

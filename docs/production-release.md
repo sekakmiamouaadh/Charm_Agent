@@ -1,9 +1,10 @@
 # Production release — 13 October 2026
 
-Update, 15 October 2026: the Home Assistant feedback fixes are deployed at
-`36caadeff77afb16f4556a69310c58a14d84a3f3`. See
-[Home Assistant feedback](home-assistant-feedback.md) for the current release,
-verification, and required iPhone rebuild. The original cutover record follows.
+Update, 15 October 2026: persistent learned home skills and autonomous tool
+selection are deployed at `50b0731b890f83bf5a74be886356475dbab812bd`. See
+[Learned home skills](learned-home-skills.md) for the current release, guarded TV
+rule repair, validation and iPhone version 0.2.44 (45). The earlier
+[Home Assistant feedback](home-assistant-feedback.md) release is retained below. The original cutover record follows.
 
 The independent agent is deployed on the existing Oracle server alongside the website.
 
